@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>躲貓貓大冒險</title>
+<style>
+:root{--ink:#3b2f4a;--pink:#ff7a9c;--orange:#ff9a3c;--sky:#dff4ff;--card:#fff;--ok:#43a047}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei","Heiti TC",sans-serif;background:linear-gradient(180deg,#bfe9ff 0%,#fff3d6 60%,#ffe0ec 100%);touch-action:manipulation}
+svg text{font-family:"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font-family:inherit}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<svg id="gdefs" width="0" height="0" style="position:absolute" aria-hidden="true"></svg>
+<div id="menu">
+<style>
+#menu{max-width:960px;margin:0 auto;padding:16px 14px 40px}
+#menu header{text-align:center;padding:10px 0 4px}
+#menu h1{margin:0;font-size:clamp(32px,7vw,52px);letter-spacing:2px;color:#e8486f;text-shadow:3px 3px 0 #fff,5px 5px 0 #ffd2de}
+#menu header p{margin:6px 0 0;font-size:18px;font-weight:700}
+#menu section{margin-top:18px;background:rgba(255,255,255,.65);border-radius:24px;padding:14px 16px 16px}
+#menu h2{margin:0 0 10px;font-size:22px;display:flex;align-items:center;gap:10px}
+#menu h2 span{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--orange);color:#fff;font-size:20px}
+.grid{display:grid;gap:12px}
+#animals{grid-template-columns:repeat(auto-fill,minmax(120px,1fr))}
+#themes{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+#modes{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.card{background:var(--card);border:5px solid transparent;border-radius:20px;padding:8px;text-align:center;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.08);transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px)}
+.card.sel{border-color:var(--pink);transform:scale(1.04);background:#fff8fb}
+.card svg{display:block;margin:0 auto}
+#animals .card svg{width:88px;height:98px}
+#animals .card b{display:block;font-size:18px;margin-top:2px}
+#themes .card svg{width:100%;height:auto;border-radius:12px}
+#themes .card b{display:block;font-size:20px;margin-top:6px}
+#themes .card small,#modes .card small{display:block;color:#6d5f7d;font-size:14px;margin-top:2px}
+#modes .card{padding:14px 10px}
+#modes .card .em{font-size:42px;display:block}
+#modes .card b{font-size:22px}
+#diffs{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#diffs .card{flex:1;min-width:140px;padding:10px}
+#diffs .card b{font-size:19px}
+.btn{border:0;border-radius:999px;background:linear-gradient(#ffb04a,#ff8a1e);color:#fff;font-weight:800;font-size:20px;padding:12px 26px;cursor:pointer;box-shadow:0 5px 0 #d46a00;transition:transform .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #d46a00}
+.btn:disabled{background:#c9c0cf;box-shadow:0 5px 0 #a79fae;cursor:not-allowed}
+.btn.alt{background:linear-gradient(#7fd0ff,#43a8ee);box-shadow:0 5px 0 #1f78b5}
+.btn.sm{font-size:16px;padding:8px 16px;box-shadow:0 3px 0 #d46a00}
+.btn.sm.alt{box-shadow:0 3px 0 #1f78b5}
+.btn.big{display:block;margin:22px auto 0;font-size:30px;padding:16px 56px;background:linear-gradient(#ff8fb0,#ff5c8a);box-shadow:0 7px 0 #c93663}
+</style>
+<header>
+  <h1>🙈 躲貓貓大冒險</h1>
+  <p>選一隻動物、選一棟房子，一起玩躲貓貓吧！</p>
+  <div style="margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn alt" id="userBtn">👤 玩家</button><button class="btn" id="shopBtn">🛒 商店</button></div>
+</header>
+<section><h2><span>1</span>選你的動物</h2><div id="animals" class="grid"></div></section>
+<section><h2><span>2</span>選躲貓貓的房子</h2><div id="themes" class="grid"></div></section>
+<section><h2><span>3</span>選難度</h2><div id="modes" class="grid" hidden></div><div id="diffs"></div></section>
+<button id="start" class="btn big">開始玩 ▶</button>
+</div>
+
+<div id="game" hidden>
+<style>
+#game{max-width:1280px;margin:0 auto;padding:10px 10px 24px}
+#hud{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#status{flex:1;min-width:160px;display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
+#bar{flex:1;height:20px;background:#fff;border-radius:999px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.15)}
+#bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7bdc6a,#43a047);transition:width .1s linear}
+#bar.low i{background:linear-gradient(90deg,#ff8a65,#e53935)}
+#friends{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 0}
+.slot{width:62px;text-align:center;background:#fff;border-radius:14px;padding:3px 2px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.slot svg{width:46px;height:52px}
+.slot small{display:block;font-size:11px;font-weight:700}
+.slot.gray svg{filter:grayscale(1) brightness(.3)}
+.slot.gray small{visibility:hidden}
+#msg{min-height:38px;margin:8px 0;text-align:center;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+#wrap{position:relative;border-radius:22px;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18);background:#fff;border:5px solid #fff}
+#stage{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+.spot{cursor:pointer}
+.obj{transform-box:fill-box;transform-origin:50% 100%;transition:transform .15s,opacity .4s}
+#stage.live .spot:hover .obj{transform:translateY(-5px)}
+.spot.open .obj{animation:openo .7s ease}
+.spot.shake .obj{animation:wig .28s infinite}
+.spot.done .obj{opacity:.28}
+@keyframes openo{0%{transform:none}25%{transform:translate(-14px,-8px) rotate(-7deg)}55%{transform:translate(14px,-8px) rotate(7deg)}100%{transform:none}}
+@keyframes wig{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.pop .jump{animation:jump .6s ease-out,idle 1.2s ease-in-out .6s infinite}
+@keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-36px)}70%{transform:translateY(0)}85%{transform:translateY(-10px)}100%{transform:translateY(0)}}
+@keyframes idle{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.run{animation:hop .25s infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bub .bubin{transform-box:fill-box;transform-origin:50% 100%;animation:bpop .3s ease-out}
+@keyframes bpop{0%{transform:scale(.3)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+#seeker{transition:transform .45s ease-in-out}
+.sp{font-size:24px;animation:spark 1.1s ease-out forwards}
+@keyframes spark{from{transform:translate(var(--x),var(--y)) scale(.4);opacity:1}to{transform:translate(calc(var(--x) + var(--dx)),calc(var(--y) - 70px)) scale(1.3);opacity:0}}
+#cd{position:absolute;inset:0;display:grid;place-items:center;background:rgba(40,30,70,.55)}
+.cdbox{text-align:center;color:#fff}
+.cdmsg{font-size:clamp(18px,4vw,28px);font-weight:800;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.cdnum{font-size:clamp(80px,22vw,160px);font-weight:900;line-height:1;text-shadow:0 6px 0 rgba(0,0,0,.35);animation:bpop .5s}
+#ov{position:fixed;inset:0;background:rgba(40,30,70,.6);display:grid;place-items:center;z-index:10;padding:14px}
+#ov .box{background:#fff;border-radius:28px;padding:26px 28px;text-align:center;max-width:420px;width:100%;animation:bpop .4s}
+#ov .rt{font-size:32px;font-weight:900;color:#e8486f}
+#ov .stars{font-size:54px;margin:6px 0}
+#ov .stars span{color:#ddd}
+#ov .stars span.on{color:#ffc107;text-shadow:0 3px 0 #e69a00}
+#ov p{font-size:18px;font-weight:700;margin:6px 0 16px}
+#ov .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.ent{pointer-events:none}
+.ent.walk .bob{animation:hop .28s infinite}
+.cone{fill:rgba(255,235,59,.22);pointer-events:none}
+.spot.near .obj{filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 3px #ffd54f)}
+#mini{display:none!important;margin:8px auto 0;width:min(100%,640px);background:rgba(255,255,255,.7);border-radius:12px}
+#pad{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;user-select:none;-webkit-user-select:none}
+#pad .grp{display:flex;gap:10px}
+#pad .help{flex:1;text-align:center;font-size:13px;font-weight:700;color:#6d5f7d;line-height:1.5}
+.pb{width:74px;height:74px;border-radius:50%;border:0;font-size:30px;font-weight:900;background:#fff;color:var(--ink);box-shadow:0 5px 0 rgba(0,0,0,.2);touch-action:none;cursor:pointer;font-family:inherit}
+.pb.on,.pb:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.2);background:#ffe0ec}
+.pb.act{width:auto;min-width:132px;padding:0 18px;border-radius:999px;font-size:20px;background:linear-gradient(#ff8fb0,#ff5c8a);color:#fff}
+.pb:disabled{opacity:.4}
+#wrap{position:relative}
+#dpad{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;pointer-events:none}
+#dpad .grp{display:flex;gap:8px}
+#joy{pointer-events:auto;touch-action:none;position:relative;width:118px;height:118px;border-radius:50%;background:rgba(20,40,60,.28);border:3px solid rgba(255,255,255,.55);margin-left:6px}
+#knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(#7ee8ff,#1ea7d6);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);pointer-events:none}
+#dpad .pb{pointer-events:auto;opacity:.9}
+#dpad .pb.act{width:96px;height:96px;min-width:0;padding:0;border-radius:50%;font-size:17px;line-height:1.25;margin-right:6px;border:4px solid #fff;background:radial-gradient(#ff9fbd,#ff5c8a)}
+#stage{touch-action:none;-webkit-user-select:none;user-select:none}
+.door,.stairs{cursor:pointer}
+#score{font-weight:800;font-size:15px;background:#fff7d6;color:#a86a00;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+#ev{position:fixed;inset:0;background:rgba(40,30,70,.62);display:grid;place-items:center;z-index:11;padding:14px}
+#ev .box{background:#fff;border-radius:28px;padding:22px 20px;text-align:center;max-width:440px;width:100%;animation:bpop .35s}
+#ev .rt{font-size:26px;font-weight:900;margin-bottom:6px}
+#ev p{font-size:18px;font-weight:700;margin:8px 0}
+#ev .q{font-size:22px;font-weight:900;line-height:1.4;margin:10px 0 14px}
+#ev .opt{display:block;width:100%;margin:8px 0;padding:13px;border:0;border-radius:16px;background:#eef3ff;font-size:20px;font-weight:800;font-family:inherit;cursor:pointer;box-shadow:0 4px 0 #c8d3f0}
+#ev .opt.ok{background:#b9f6ca;box-shadow:0 4px 0 #66bb6a}#ev .opt.no{background:#ffcdd2;box-shadow:0 4px 0 #e57373}
+#ev .cards{display:flex;gap:10px;justify-content:center;margin:14px 0}
+#ev .fc{width:96px;min-height:128px;border:0;border-radius:16px;font-family:inherit;font-size:44px;font-weight:800;background:linear-gradient(#b388ff,#7c4dff);color:#fff;cursor:pointer;box-shadow:0 5px 0 #5e35b1;padding:6px}
+#ev .fc small{display:block;font-size:14px;line-height:1.3;margin-top:4px}
+#ev .fc.open{background:#fff3c4;color:#333;box-shadow:0 5px 0 #e6c15a;cursor:default}#ev .fc.pick{outline:5px solid #ff5c8a}#ev .fc.dim{opacity:.55}
+#shop{position:fixed;inset:0;background:rgba(40,30,70,.62);display:grid;place-items:center;z-index:12;padding:12px}
+#shop .box{background:#fff;border-radius:26px;padding:16px 16px 14px;max-width:520px;width:min(94vw,520px);box-sizing:border-box;max-height:90vh;overflow:auto;animation:bpop .35s}
+#prof{position:fixed;inset:0;background:rgba(40,30,70,.62);display:grid;place-items:center;z-index:13;padding:12px}
+#prof .box{background:#fff;border-radius:26px;padding:16px;max-width:480px;width:min(94vw,480px);box-sizing:border-box;max-height:90vh;overflow:auto;animation:bpop .35s}
+#prof h2{margin:0 0 8px;font-size:24px;text-align:center}
+#prof input{width:100%;box-sizing:border-box;font-size:20px;padding:10px 12px;border:3px solid #d8cff0;border-radius:14px;font-family:inherit;margin:6px 0}
+#prof .avs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0 10px}
+#prof .av{font-size:30px;border:3px solid transparent;border-radius:14px;background:#f2eefc;padding:4px 8px;cursor:pointer}#prof .av.on{border-color:#ff5c8a;background:#ffe3ec}
+#shop h2{margin:0 0 4px;font-size:24px;text-align:center}
+#shop .coin{text-align:center;font-size:22px;font-weight:900;color:#a86a00;margin-bottom:6px}
+#shop h3{margin:12px 0 4px;font-size:16px;color:#6d5f7d}
+.srow{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px dashed #ddd;text-align:left}
+.srow .sem{font-size:34px;width:44px;text-align:center}
+.srow .si{flex:1;line-height:1.3}.srow .si b{font-size:17px}.srow .si small{display:block;color:#777;font-size:13px}
+.sbtn{border:0;border-radius:999px;padding:9px 14px;font-weight:800;font-size:15px;font-family:inherit;background:linear-gradient(#ffb04a,#ff8a1e);color:#fff;box-shadow:0 3px 0 #d46a00;cursor:pointer;white-space:nowrap}
+.sbtn:disabled{background:#ccc;box-shadow:0 3px 0 #aaa;cursor:default}.sbtn.alt{background:linear-gradient(#69c0ff,#2f93e0);box-shadow:0 3px 0 #1f6fb0}
+#ov .sc,#ev .sc{color:#a86a00}
+#loc{font-weight:800;font-size:15px;background:#fff;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
+.tapm{fill:none;stroke:#fff;stroke-width:5;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:tapa .6s forwards}
+@keyframes tapa{from{transform:scale(.3);opacity:1}to{transform:scale(1.6);opacity:0}}
+#pad .help{font-size:15px}
+</style>
+<div id="hud">
+  <button class="btn sm alt" id="back">🏠 選單</button>
+  <div id="status"></div><span id="loc"></span><span id="score">💰 0</span>
+  <button class="btn sm" id="hint">👂 偷聽 2</button>
+  <button class="btn sm alt" id="mute">🔊</button>
+</div>
+<div id="friends"></div>
+<div id="msg"></div>
+<div id="wrap">
+  <svg id="stage" viewBox="0 0 800 480" preserveAspectRatio="xMidYMid meet"></svg>
+  <div id="cd" hidden></div>
+  <div id="dpad"><div id="joy"><div id="knob"></div></div><button class="pb act" id="bA">動作</button></div>
+</div>
+<svg id="mini" viewBox="0 0 320 70"></svg>
+<div id="pad"><div class="help">左下角搖桿：往想去的方向推（推越遠走越快）　右下角圓鈕：搜尋／躲進去／進出房子</div></div>
+<div id="ov" hidden></div>
+<div id="ev" hidden></div>
+</div>
+
+<div id="shop" hidden></div>
+<div id="prof" hidden></div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const $=s=>document.querySelector(s);
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- Q版動物 (viewBox 0 0 100 100) ---------- */
+const EYES='<ellipse cx="36" cy="52" rx="5" ry="6.5" fill="#222"/><ellipse cx="64" cy="52" rx="5" ry="6.5" fill="#222"/><circle cx="34.5" cy="49.5" r="2.2" fill="#fff"/><circle cx="62.5" cy="49.5" r="2.2" fill="#fff"/>';
+const CHEEK='<ellipse cx="24" cy="63" rx="6" ry="4" fill="#ff7b9c" opacity=".55"/><ellipse cx="76" cy="63" rx="6" ry="4" fill="#ff7b9c" opacity=".55"/>';
+const SMILE='<path d="M44,65 q6,6 12,0" stroke="#222" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+const body=(c,f='')=>`<ellipse cx="36" cy="96" rx="10" ry="5" fill="${c}"/><ellipse cx="64" cy="96" rx="10" ry="5" fill="${c}"/><ellipse cx="50" cy="82" rx="20" ry="16" fill="${c}"/>${f}`;
+const head=(c,s='none')=>`<ellipse cx="50" cy="50" rx="34" ry="30" fill="${c}" stroke="${s}" stroke-width="2"/>`;
+const ANIMALS={
+ cat:{name:'小橘貓',art:
+  body('#f6a04d','<ellipse cx="50" cy="86" rx="11" ry="11" fill="#ffe2c2"/>')+
+  '<polygon points="18,38 22,6 46,24" fill="#f6a04d"/><polygon points="82,38 78,6 54,24" fill="#f6a04d"/><polygon points="24,30 26,14 38,24" fill="#ffb3c1"/><polygon points="76,30 74,14 62,24" fill="#ffb3c1"/>'+
+  head('#f6a04d')+'<path d="M50,22v8M42,24v6M58,24v6" stroke="#c9772a" stroke-width="3" stroke-linecap="round"/>'+EYES+CHEEK+
+  '<polygon points="47,58 53,58 50,62" fill="#e8607a"/><path d="M50,62v2q-4,4 -8,1M50,64q4,4 8,1" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M8,58L22,61M8,68L22,65M92,58L78,61M92,68L78,65" stroke="#7a4a1c" stroke-width="1.8" stroke-linecap="round"/>'},
+ rabbit:{name:'白兔兔',art:
+  body('#fff','')+
+  '<g transform="rotate(-8 34 30)"><ellipse cx="34" cy="14" rx="9" ry="22" fill="#fff" stroke="#e0e0e0" stroke-width="2"/><ellipse cx="34" cy="16" rx="4.5" ry="15" fill="#ffc0cf"/></g><g transform="rotate(8 66 30)"><ellipse cx="66" cy="14" rx="9" ry="22" fill="#fff" stroke="#e0e0e0" stroke-width="2"/><ellipse cx="66" cy="16" rx="4.5" ry="15" fill="#ffc0cf"/></g>'+
+  head('#fff','#e0e0e0')+EYES+CHEEK+'<ellipse cx="50" cy="59" rx="3.2" ry="2.4" fill="#ff8fab"/><path d="M50,61v3M50,64q-4,4 -8,0M50,64q4,4 8,0" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/><rect x="47" y="66" width="6" height="6" rx="1.5" fill="#fff" stroke="#bbb"/>'},
+ panda:{name:'胖達',art:
+  '<ellipse cx="36" cy="96" rx="10" ry="5" fill="#2b2b2b"/><ellipse cx="64" cy="96" rx="10" ry="5" fill="#2b2b2b"/><ellipse cx="50" cy="82" rx="20" ry="16" fill="#fff" stroke="#ddd" stroke-width="2"/><ellipse cx="29" cy="80" rx="7" ry="12" fill="#2b2b2b" transform="rotate(15 29 80)"/><ellipse cx="71" cy="80" rx="7" ry="12" fill="#2b2b2b" transform="rotate(-15 71 80)"/>'+
+  '<circle cx="22" cy="26" r="11" fill="#2b2b2b"/><circle cx="78" cy="26" r="11" fill="#2b2b2b"/>'+head('#fff','#ddd')+
+  '<ellipse cx="35" cy="52" rx="10" ry="12" fill="#2b2b2b" transform="rotate(20 35 52)"/><ellipse cx="65" cy="52" rx="10" ry="12" fill="#2b2b2b" transform="rotate(-20 65 52)"/>'+
+  '<ellipse cx="36" cy="52" rx="5" ry="6.5" fill="#111"/><ellipse cx="64" cy="52" rx="5" ry="6.5" fill="#111"/><circle cx="34.5" cy="49.5" r="2.6" fill="#fff"/><circle cx="62.5" cy="49.5" r="2.6" fill="#fff"/>'+CHEEK+'<ellipse cx="50" cy="60" rx="5" ry="3.5" fill="#2b2b2b"/>'+SMILE.replace('M44,65','M44,66')},
+ shiba:{name:'柴柴',art:
+  '<path d="M68,86q16,-4 12,-22" stroke="#e8a55f" stroke-width="9" fill="none" stroke-linecap="round"/>'+
+  body('#e8a55f','<ellipse cx="50" cy="86" rx="11" ry="11" fill="#fff1dc"/>')+
+  '<polygon points="16,40 22,6 48,26" fill="#e8a55f"/><polygon points="84,40 78,6 52,26" fill="#e8a55f"/><polygon points="23,32 26,15 39,26" fill="#fff1dc"/><polygon points="77,32 74,15 61,26" fill="#fff1dc"/>'+
+  head('#e8a55f')+'<ellipse cx="50" cy="63" rx="24" ry="16" fill="#fff1dc"/><circle cx="36" cy="41" r="3.4" fill="#fff1dc"/><circle cx="64" cy="41" r="3.4" fill="#fff1dc"/>'+EYES+CHEEK+
+  '<ellipse cx="50" cy="57" rx="4.5" ry="3" fill="#222"/><path d="M50,60v3q-5,5 -10,1M50,63q5,5 10,1" stroke="#222" stroke-width="2" fill="none" stroke-linecap="round"/>'},
+ pig:{name:'小粉豬',art:
+  body('#ffb3c6','')+
+  '<polygon points="20,36 14,10 42,22" fill="#ff9db8"/><polygon points="80,36 86,10 58,22" fill="#ff9db8"/>'+
+  head('#ffb3c6')+EYES+CHEEK+'<ellipse cx="50" cy="65" rx="13" ry="10" fill="#ff8fb0"/><ellipse cx="45" cy="65" rx="2.3" ry="3.4" fill="#c2456b"/><ellipse cx="55" cy="65" rx="2.3" ry="3.4" fill="#c2456b"/>'},
+ penguin:{name:'企鵝寶寶',art:
+  '<ellipse cx="36" cy="97" rx="10" ry="4.5" fill="#ff9d2e"/><ellipse cx="64" cy="97" rx="10" ry="4.5" fill="#ff9d2e"/><ellipse cx="50" cy="82" rx="21" ry="17" fill="#3a4a57"/><ellipse cx="50" cy="86" rx="13" ry="12" fill="#fff"/><ellipse cx="27" cy="82" rx="6" ry="12" fill="#3a4a57" transform="rotate(15 27 82)"/><ellipse cx="73" cy="82" rx="6" ry="12" fill="#3a4a57" transform="rotate(-15 73 82)"/>'+
+  head('#3a4a57')+'<path d="M50,38C30,30 16,44 22,60C28,76 72,76 78,60C84,44 70,30 50,38Z" fill="#fff"/>'+EYES+CHEEK+'<polygon points="44,60 56,60 50,68" fill="#ff9d2e"/>'}
+};
+const animalG=(t,sc)=>`<g transform="translate(${-50*sc},${-100*sc}) scale(${sc})">${ANIMALS[t].art}</g>`;
+
+/* ---------- 房子主題 ---------- */
+const cloth=(w,top,bot,n)=>{const sw=2*w/n;let d=`M${-w},${top}H${w}V${bot-6}`;for(let k=0;k<n;k++){const x1=w-k*sw;d+=`Q${x1-sw/2},${bot+8} ${x1-sw},${bot-6}`}return d+'Z'};
+const sack=(cx,w,h,fill)=>`<path d="M${cx-w},0Q${cx-w-6},${-h*.6} ${cx-w*.5},${-h*.82}L${cx-w*.55},${-h}H${cx+w*.55}L${cx+w*.5},${-h*.82}Q${cx+w+6},${-h*.6} ${cx+w},0Z" fill="${fill}" stroke="#b79c66" stroke-width="2"/><rect x="${cx-w*.5}" y="${-h*.84}" width="${w}" height="5" fill="#8d6e43"/>`;
+const wnd=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})"><path d="M-34,0V-70a34,34 0 0 1 68,0V0Z" fill="#d7ccc8"/><path d="M-27,0V-70a27,27 0 0 1 54,0V0Z" fill="#1a1f5e"/><circle cx="8" cy="-62" r="10" fill="#fff59d"/><circle cx="3" cy="-66" r="9" fill="#1a1f5e"/><circle cx="-12" cy="-40" r="2" fill="#fff"/><circle cx="12" cy="-28" r="2" fill="#fff"/><circle cx="-6" cy="-18" r="1.5" fill="#fff"/><path d="M0,-97V0M-27,-45H27" stroke="#d7ccc8" stroke-width="3"/></g>`;
+const banner=x=>`<path d="M${x-20},14H${x+20}V110L${x},94L${x-20},110Z" fill="#c62828"/><circle cx="${x}" cy="46" r="9" fill="#ffd54f"/><rect x="${x-26}" y="10" width="52" height="6" rx="3" fill="#b8860b"/>`;
+const studs=(()=>{let s='';for(let r=0;r<4;r++)for(let c=0;c<3;c++){s+=`<circle cx="${368+c*10}" cy="${164+r*18}" r="2" fill="#ffd54f"/><circle cx="${412+c*10}" cy="${164+r*18}" r="2" fill="#ffd54f"/>`}return s})();
+const pennants=(()=>{const cs=['#ef5350','#ffca28','#42a5f5','#66bb6a','#ab47bc'];let s='<path d="M0,60H800" stroke="#999" stroke-width="2"/>';for(let i=0;i<16;i++)s+=`<polygon points="${i*52+10},60 ${i*52+38},60 ${i*52+24},86" fill="${cs[i%5]}"/>`;return s})();
+const poster=(x,y,e,c)=>`<g transform="translate(${x},${y})"><rect x="-30" y="-50" width="60" height="76" rx="6" fill="${c}" stroke="#fff" stroke-width="4"/><text y="2" font-size="34" text-anchor="middle">${e}</text></g>`;
+const logs=(()=>{let s='<polygon points="-48,0 -38,-26 -26,-50 -14,-76 0,-98 14,-76 26,-50 38,-26 48,0" fill="#5d4030"/>';[[-36,-13],[-12,-13],[12,-13],[36,-13],[-24,-37],[0,-37],[24,-37],[-12,-61],[12,-61],[0,-84]].forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="13" fill="#b07a4a" stroke="#6d4c41" stroke-width="3"/><circle cx="${x}" cy="${y}" r="6" fill="#d9a86c"/>`});return s})();
+const mane=(()=>{let s='';for(let k=0;k<10;k++){const a=k/10*6.283;s+=`<circle cx="${(Math.cos(a)*28).toFixed(1)}" cy="${(-64+Math.sin(a)*28).toFixed(1)}" r="10" fill="#a9a9a9"/>`}return s})();
+const candies=(()=>{const cs=['#e53935','#fdd835','#43a047','#1e88e5','#8e24aa'];let s='';for(let r=0;r<3;r++)for(let c=0;c<8;c++)s+=`<circle cx="${-38+c*11}" cy="${-40+r*14}" r="4.5" fill="${cs[(r+c)%5]}"/>`;return s})();
+const shirts=(()=>{const cs=['#ef5350','#42a5f5','#ffca28','#66bb6a','#ab47bc','#ff8a65','#26c6da'];let s='';for(let i=0;i<7;i++)s+=`<rect x="${-42+i*13}" y="-88" width="18" height="${i%2?62:72}" rx="3" fill="${cs[i]}" stroke="#fff" stroke-width="1.5"/>`;return s})();
+const cans=(()=>{const cs=['#ffca28','#42a5f5','#66bb6a','#ef5350'];let s='';for(let r=0;r<3;r++)for(let c=0;c<3;c++)s+=`<rect x="${-25+c*12}" y="${-82+r*17}" width="10" height="14" rx="2" fill="${cs[(r+c)%4]}"/>`;return s})();
+const bln=[[-28,-52,22,'#ef5350'],[28,-52,22,'#42a5f5'],[0,-62,24,'#ffee58'],[-14,-82,20,'#66bb6a'],[16,-82,20,'#ec407a']].map(([x,y,r,c])=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r+3}" fill="${c}" stroke="#fff" stroke-width="1.5"/><ellipse cx="${x-r*.4}" cy="${y-r*.5}" rx="${r*.22}" ry="${r*.3}" fill="#fff" opacity=".6"/>`).join('');
+
+const books=(w,rows,h)=>{const cs=['#ef5350','#42a5f5','#ffca28','#66bb6a','#ab47bc','#ff8a65'],rh=(h-12)/rows;let o='';for(let r=0;r<rows;r++){const y=-h+6+r*rh;for(let k=0;k<Math.floor(w/9);k++)o+=`<rect x="${-w/2+2+k*9}" y="${y+3}" width="7" height="${rh-9}" fill="${cs[(k+r)%6]}"/>`;o+=`<rect x="${-w/2}" y="${y+rh-6}" width="${w}" height="4" fill="#5d4037"/>`}return o};
+const stars=[...Array(46)].map((_,i)=>`<circle cx="${70+(i*97)%680}" cy="${44+(i*53)%98}" r="${i%4?1:1.8}" fill="#fff" opacity=".85"/>`).join('');
+const wheel=(()=>{let o='<g transform="translate(400,160)"><circle r="115" fill="none" stroke="#ef5350" stroke-width="6"/><circle r="66" fill="none" stroke="#ffb74d" stroke-width="4"/>';for(let k=0;k<8;k++){const a=k*Math.PI/4,x=(Math.cos(a)*115).toFixed(1),y=(Math.sin(a)*115).toFixed(1);o+=`<line x1="0" y1="0" x2="${x}" y2="${y}" stroke="#ef5350" stroke-width="4"/><circle cx="${x}" cy="${y}" r="13" fill="${['#42a5f5','#ffd54f','#66bb6a','#ab47bc'][k%4]}" stroke="#fff" stroke-width="3"/>`}return o+'<circle r="10" fill="#fff" stroke="#ef5350" stroke-width="4"/></g><path d="M400,160L352,250M400,160L448,250" stroke="#8d6e63" stroke-width="8"/>'})();
+const THEMES={
+ castle:{name:'魔法城堡',desc:'石磚牆、窗簾、盔甲、寶箱…',
+  bg:'<defs><pattern id="pbk" width="60" height="30" patternUnits="userSpaceOnUse"><rect width="60" height="30" fill="#7f82b8"/><path d="M0,0H60M0,15H60M30,0V15M0,15V30M60,15V30" stroke="#6a6da3" stroke-width="2" fill="none"/></pattern></defs><rect width="800" height="480" fill="url(#pbk)"/>'+
+   wnd(210,150,1)+wnd(400,150,1)+wnd(590,150,1)+wnd(210,372,.75)+wnd(400,372,.75)+wnd(590,372,.75)+banner(40)+banner(760)+
+   '<line x1="400" y1="0" x2="400" y2="22" stroke="#555" stroke-width="3"/><path d="M366,30Q400,52 434,30" stroke="#d4a017" stroke-width="5" fill="none"/><circle cx="368" cy="26" r="6" fill="#ffb300"/><circle cx="400" cy="40" r="6" fill="#ffb300"/><circle cx="432" cy="26" r="6" fill="#ffb300"/>'+
+   '<rect y="250" width="800" height="16" fill="#8d6e63"/><rect y="250" width="800" height="4" fill="#a1887f"/><rect y="445" width="800" height="35" fill="#795548"/><rect y="445" width="800" height="5" fill="#8d6e63"/>',
+  spots:[
+   {name:'窗簾',art:'<rect x="-48" y="-96" width="96" height="6" rx="3" fill="#b8860b"/><path d="M-46,-90H-1V0Q-22,-8 -46,0Z" fill="#d32f2f"/><path d="M46,-90H1V0Q22,-8 46,0Z" fill="#d32f2f"/><path d="M-30,-88V-6M-16,-88V-4M30,-88V-6M16,-88V-4" stroke="#a31f1f" stroke-width="3"/><circle cx="-46" cy="-93" r="5" fill="#ffd54f"/><circle cx="46" cy="-93" r="5" fill="#ffd54f"/>'},
+   {name:'木桶',art:'<rect x="-34" y="-76" width="68" height="76" rx="16" fill="#b06a2f"/><rect x="-34" y="-58" width="68" height="8" fill="#5d4037"/><rect x="-34" y="-22" width="68" height="8" fill="#5d4037"/><path d="M-12,-76V0M12,-76V0" stroke="#8e5424" stroke-width="2"/><ellipse cx="0" cy="-76" rx="30" ry="6" fill="#c98542"/>'},
+   {name:'盔甲',art:'<rect x="-14" y="-24" width="12" height="24" fill="#90a4ae"/><rect x="2" y="-24" width="12" height="24" fill="#90a4ae"/><rect x="-26" y="-58" width="52" height="38" rx="8" fill="#b0bec5"/><circle cx="-30" cy="-54" r="10" fill="#cfd8dc"/><circle cx="30" cy="-54" r="10" fill="#cfd8dc"/><rect x="-18" y="-96" width="36" height="40" rx="14" fill="#cfd8dc"/><rect x="-12" y="-82" width="24" height="7" rx="3" fill="#37474f"/><path d="M-6,-38H6M0,-48V-30" stroke="#78909c" stroke-width="3"/>'},
+   {name:'寶箱',art:'<rect x="-44" y="-44" width="88" height="44" rx="6" fill="#8d5524"/><path d="M-44,-44Q0,-102 44,-44Z" fill="#a9692f"/><rect x="-44" y="-30" width="88" height="6" fill="#5d3a1a"/><path d="M-24,-62V-44M24,-62V-44" stroke="#5d3a1a" stroke-width="5"/><rect x="-8" y="-40" width="16" height="18" rx="3" fill="#ffd54f"/><circle cx="0" cy="-32" r="3" fill="#8d5524"/>'},
+   {name:'大衣櫃',art:'<rect x="-38" y="-92" width="76" height="86" rx="4" fill="#795548"/><rect x="-42" y="-96" width="84" height="8" rx="3" fill="#5d4037"/><rect x="-32" y="-84" width="29" height="72" fill="#8d6e63"/><rect x="3" y="-84" width="29" height="72" fill="#8d6e63"/><circle cx="-8" cy="-48" r="3.5" fill="#ffd54f"/><circle cx="8" cy="-48" r="3.5" fill="#ffd54f"/><rect x="-34" y="-6" width="10" height="6" fill="#4e342e"/><rect x="24" y="-6" width="10" height="6" fill="#4e342e"/>'},
+   {name:'王座',art:'<rect x="-34" y="-94" width="68" height="84" rx="14" fill="#b71c1c"/><rect x="-26" y="-86" width="52" height="60" rx="10" fill="#d32f2f"/><circle cx="0" cy="-66" r="8" fill="#ffd54f"/><rect x="-44" y="-40" width="14" height="40" rx="4" fill="#ffb300"/><rect x="30" y="-40" width="14" height="40" rx="4" fill="#ffb300"/><rect x="-30" y="-24" width="60" height="22" rx="5" fill="#8e0000"/><path d="M-20,-94L-14,-108L-6,-96L0,-112L6,-96L14,-108L20,-94Z" fill="#ffd54f"/>'},
+   {name:'大花瓶',art:'<path d="M-16,-94H16Q18,-76 34,-58Q46,-34 30,-8Q26,0 14,0H-14Q-26,0 -30,-8Q-46,-34 -34,-58Q-18,-76 -16,-94Z" fill="#4fa3e0"/><path d="M-38,-44H38" stroke="#fff" stroke-width="5" stroke-dasharray="8 6"/><ellipse cx="0" cy="-94" rx="20" ry="5" fill="#2f78b8"/><path d="M-26,-24Q0,-10 26,-24" stroke="#ffd54f" stroke-width="5" fill="none"/>'},
+   {name:'蛋糕桌',art:'<rect x="-48" y="-66" width="96" height="8" rx="3" fill="#8d6e63"/><path d="'+cloth(44,-58,-4,8)+'" fill="#f8bbd0"/><path d="M-44,-40H44" stroke="#fff" stroke-width="4" stroke-dasharray="6 6"/><rect x="-18" y="-88" width="36" height="22" rx="4" fill="#fff3e0"/><rect x="-18" y="-80" width="36" height="6" fill="#f48fb1"/><circle cx="0" cy="-94" r="5" fill="#e53935"/>'},
+   {name:'書架',art:'<rect x="-40" y="-92" width="80" height="92" rx="3" fill="#8d6e63"/><rect x="-36" y="-88" width="72" height="84" fill="#4e342e"/>'+books(72,3,92)},
+   {name:'大鐘',art:'<rect x="-26" y="-96" width="52" height="96" rx="6" fill="#5d4037"/><circle cx="0" cy="-72" r="19" fill="#fff8e1" stroke="#ffd54f" stroke-width="3"/><path d="M0,-72V-84M0,-72L9,-68" stroke="#333" stroke-width="3"/><rect x="-18" y="-46" width="36" height="40" rx="4" fill="#3e2723"/><circle cx="0" cy="-22" r="9" fill="#ffd54f"/>'}
+ ]},
+ courtyard:{name:'古早味三合院',desc:'紅瓦屋頂、稻草堆、水缸、石獅…',
+  bg:'<defs><linearGradient id="skh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#fff4d6"/></linearGradient><pattern id="pbh" width="40" height="20" patternUnits="userSpaceOnUse"><rect width="40" height="20" fill="#c4643f"/><path d="M0,0H40M0,10H40M20,0V10M0,10V20M40,10V20" stroke="#a84e2e" stroke-width="2" fill="none"/></pattern><pattern id="ptl" width="24" height="16" patternUnits="userSpaceOnUse"><rect width="24" height="16" fill="#b5472f"/><path d="M0,16Q12,0 24,16" stroke="#8e3220" stroke-width="3" fill="none"/></pattern></defs>'+
+   '<rect width="800" height="480" fill="url(#skh)"/><circle cx="90" cy="40" r="24" fill="#fff59d"/><ellipse cx="660" cy="30" rx="50" ry="14" fill="#fff" opacity=".8"/><ellipse cx="140" cy="240" rx="260" ry="80" fill="#a5d66f"/><ellipse cx="690" cy="240" rx="240" ry="70" fill="#8bc34a"/>'+
+   '<rect x="40" y="130" width="720" height="112" fill="url(#pbh)"/><polygon points="20,128 780,128 740,66 60,66" fill="url(#ptl)"/><path d="M60,66Q40,66 22,38Q50,46 72,58Z" fill="#8e3220"/><path d="M740,66Q760,66 778,38Q750,46 728,58Z" fill="#8e3220"/><rect x="60" y="60" width="680" height="9" rx="4" fill="#8e3220"/><rect x="20" y="124" width="760" height="8" fill="#7a2b1b"/>'+
+   '<rect x="358" y="150" width="84" height="92" fill="#6d1f10"/><rect x="364" y="156" width="35" height="86" fill="#b3261e"/><rect x="401" y="156" width="35" height="86" fill="#b3261e"/>'+studs+'<rect x="342" y="150" width="10" height="72" fill="#d32f2f"/><rect x="448" y="150" width="10" height="72" fill="#d32f2f"/>'+
+   '<circle cx="210" cy="186" r="22" fill="#f5e6c8" stroke="#6d4c41" stroke-width="5"/><path d="M188,186H232M210,164V208" stroke="#6d4c41" stroke-width="3"/><circle cx="590" cy="186" r="22" fill="#f5e6c8" stroke="#6d4c41" stroke-width="5"/><path d="M568,186H612M590,164V208" stroke="#6d4c41" stroke-width="3"/>'+
+   '<path d="M255,132V142M545,132V142" stroke="#444" stroke-width="2"/><ellipse cx="255" cy="156" rx="13" ry="16" fill="#e53935"/><ellipse cx="545" cy="156" rx="13" ry="16" fill="#e53935"/><rect x="249" y="170" width="12" height="4" fill="#ffd54f"/><rect x="539" y="170" width="12" height="4" fill="#ffd54f"/>'+
+   '<rect y="242" width="800" height="238" fill="#ecdba4"/><polygon points="372,242 428,242 540,480 260,480" fill="#d9c78d"/><ellipse cx="60" cy="350" rx="30" ry="6" fill="#dcc98a"/><ellipse cx="750" cy="380" rx="36" ry="7" fill="#dcc98a"/>',
+  spots:[
+   {name:'稻草堆',art:'<path d="M-46,0Q-44,-56 0,-94Q44,-56 46,0Z" fill="#e8c24f"/><path d="M-30,-14L-14,-60M-12,-8L0,-70M10,-10L18,-62M30,-14L26,-48" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/><rect x="-38" y="-30" width="76" height="6" fill="#b8860b" opacity=".6"/>'},
+   {name:'大水缸',art:'<path d="M-18,-80H18Q20,-70 36,-60Q46,-30 36,-8Q30,0 18,0H-18Q-30,0 -36,-8Q-46,-30 -36,-60Q-20,-70 -18,-80Z" fill="#8a5a3c"/><ellipse cx="0" cy="-80" rx="20" ry="6" fill="#5b3a26"/><ellipse cx="0" cy="-80" rx="15" ry="3.5" fill="#2a1a10"/><path d="M-30,-44Q0,-30 30,-44" stroke="#c9915f" stroke-width="5" fill="none"/><path d="M-26,-60Q-30,-40 -26,-20" stroke="#b07a52" stroke-width="4" fill="none" opacity=".7"/>'},
+   {name:'米袋',art:sack(18,28,72,'#e6d3a8')+sack(-14,32,86,'#dcc79c')+'<text x="-14" y="-28" font-size="26" text-anchor="middle" fill="#b23b2e" font-weight="bold">米</text>'},
+   {name:'柴火堆',art:logs},
+   {name:'八仙桌',art:'<rect x="-48" y="-68" width="96" height="8" rx="3" fill="#6d4c41"/><path d="'+cloth(44,-60,-4,8)+'" fill="#d32f2f"/><path d="M-44,-14H44" stroke="#ffd54f" stroke-width="4"/><text y="-28" font-size="30" text-anchor="middle" fill="#ffd54f" font-weight="bold">囍</text><path d="M-30,-70a12,12 0 0 0 24,0Z" fill="#fff" stroke="#999"/><path d="M12,-70a12,12 0 0 0 24,0Z" fill="#fff" stroke="#999"/><rect x="-10" y="-82" width="20" height="14" rx="5" fill="#8d6e63"/>'},
+   {name:'曬衣布',art:'<rect x="-50" y="-96" width="6" height="96" fill="#8d6e43"/><rect x="44" y="-96" width="6" height="96" fill="#8d6e43"/><path d="M-47,-92H47" stroke="#6d4c41" stroke-width="3"/><path d="M-44,-90H44V-2Q33,6 22,-2Q11,6 0,-2Q-11,6 -22,-2Q-33,6 -44,-2Z" fill="#e3f2fd" stroke="#bbdefb" stroke-width="2"/><g fill="#64b5f6"><circle cx="-26" cy="-66" r="5"/><circle cx="0" cy="-66" r="5"/><circle cx="26" cy="-66" r="5"/><circle cx="-13" cy="-40" r="5"/><circle cx="13" cy="-40" r="5"/><circle cx="-26" cy="-14" r="5"/><circle cx="0" cy="-14" r="5"/><circle cx="26" cy="-14" r="5"/></g>'},
+   {name:'石獅',art:'<rect x="-38" y="-24" width="76" height="24" rx="4" fill="#9e9e9e"/><rect x="-32" y="-30" width="64" height="8" fill="#b0b0b0"/><ellipse cx="0" cy="-48" rx="30" ry="22" fill="#bdbdbd"/>'+mane+'<circle cx="0" cy="-64" r="22" fill="#cfcfcf"/><circle cx="-8" cy="-70" r="3.5" fill="#333"/><circle cx="8" cy="-70" r="3.5" fill="#333"/><ellipse cx="0" cy="-60" rx="8" ry="6" fill="#9e9e9e"/><path d="M-6,-53q6,6 12,0" stroke="#333" stroke-width="2" fill="none"/>'},
+   {name:'大盆栽',art:'<circle cx="-26" cy="-52" r="24" fill="#43a047"/><circle cx="26" cy="-52" r="24" fill="#43a047"/><circle cx="0" cy="-66" r="28" fill="#66bb6a"/><circle cx="-14" cy="-40" r="22" fill="#4caf50"/><circle cx="14" cy="-40" r="22" fill="#4caf50"/><circle cx="-22" cy="-68" r="4" fill="#ff80ab"/><circle cx="20" cy="-78" r="4" fill="#fff"/><circle cx="8" cy="-48" r="4" fill="#ff80ab"/><rect x="-30" y="-26" width="60" height="26" rx="4" fill="#c1763b"/><rect x="-34" y="-30" width="68" height="8" rx="3" fill="#a85f2a"/>'},
+   {name:'竹蒸籠',art:[0,1,2,3].map(k=>`<rect x="-36" y="${-20-k*18}" width="72" height="20" rx="8" fill="#e6bf74" stroke="#b58a3c" stroke-width="2"/>`).join('')+'<ellipse cx="0" cy="-92" rx="38" ry="8" fill="#cfa04f" stroke="#b58a3c" stroke-width="2"/>'},
+   {name:'老榕樹',art:'<path d="M-16,0L-10,-60H10L16,0Z" fill="#8d6e63"/><circle cx="-26" cy="-70" r="24" fill="#388e3c"/><circle cx="26" cy="-70" r="24" fill="#388e3c"/><circle cx="0" cy="-84" r="26" fill="#4caf50"/><circle cx="0" cy="-60" r="22" fill="#43a047"/>'}
+ ]},
+ mall:{name:'百貨公司',desc:'衣架、試衣間、購物車、泰迪熊…',
+  bg:'<defs><pattern id="pck" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fce4ec"/><rect width="20" height="20" fill="#f8bbd0"/><rect x="20" y="20" width="20" height="20" fill="#f8bbd0"/></pattern></defs>'+
+   '<rect width="800" height="480" fill="#fff3ee"/><rect width="800" height="44" fill="#ffd6d6"/><circle cx="100" cy="22" r="9" fill="#fff9c4"/><circle cx="700" cy="22" r="9" fill="#fff9c4"/><rect x="250" y="6" width="300" height="42" rx="12" fill="#e53935" stroke="#fff" stroke-width="4"/><text x="400" y="36" font-size="26" text-anchor="middle" fill="#fff" font-weight="bold">週年慶 全館特賣</text>'+pennants+
+   poster(210,150,'👗','#ffe0b2')+poster(400,150,'🎁','#c5e1a5')+poster(590,150,'👜','#b3e5fc')+poster(210,360,'👟','#e1bee7')+'<g transform="translate(400,330)"><rect x="-52" y="-18" width="104" height="36" rx="18" fill="#7e57c2" stroke="#fff" stroke-width="4"/><text y="7" font-size="18" text-anchor="middle" fill="#fff" font-weight="bold">⬆ 電扶梯</text></g>'+poster(590,360,'🧸','#ffccbc')+
+   '<rect y="250" width="800" height="14" fill="#f06292"/><rect y="250" width="800" height="4" fill="#f8bbd0"/><rect y="445" width="800" height="35" fill="url(#pck)"/><rect y="445" width="800" height="4" fill="#f06292"/>',
+  spots:[
+   {name:'衣架',art:'<rect x="-46" y="-12" width="92" height="12" rx="3" fill="#b0bec5"/><rect x="-44" y="-96" width="88" height="86" fill="#eceff1"/><rect x="-46" y="-98" width="92" height="5" rx="2" fill="#78909c"/>'+shirts+'<rect x="-46" y="-98" width="4" height="98" fill="#78909c"/><rect x="42" y="-98" width="4" height="98" fill="#78909c"/>'},
+   {name:'試衣間',art:'<rect x="-40" y="-96" width="80" height="96" rx="6" fill="#f48fb1"/><rect x="-33" y="-84" width="66" height="84" fill="#ce93d8"/><path d="M-22,-84V0M-11,-84V0M0,-84V0M11,-84V0M22,-84V0" stroke="#ab47bc" stroke-width="2" opacity=".6"/><rect x="-26" y="-108" width="52" height="16" rx="5" fill="#fff" stroke="#f48fb1" stroke-width="2"/><text y="-96" font-size="12" text-anchor="middle" fill="#d81b60" font-weight="bold">試衣間</text>'},
+   {name:'購物推車',art:'<rect x="-46" y="-76" width="88" height="64" rx="5" fill="#cfd8dc" stroke="#78909c" stroke-width="3"/><path d="M-24,-76V-12M-2,-76V-12M20,-76V-12M-46,-54H42M-46,-34H42" stroke="#78909c" stroke-width="2"/><path d="M42,-76L58,-94" stroke="#78909c" stroke-width="5" stroke-linecap="round"/><rect x="-46" y="-12" width="88" height="12" rx="3" fill="#90a4ae"/><circle cx="-30" cy="-5" r="8" fill="#455a64"/><circle cx="28" cy="-5" r="8" fill="#455a64"/><circle cx="-20" cy="-82" r="9" fill="#e53935"/><rect x="0" y="-96" width="16" height="22" fill="#ffd54f"/><circle cx="26" cy="-82" r="9" fill="#66bb6a"/>'},
+   {name:'糖果櫃',art:'<rect x="-46" y="-56" width="92" height="56" rx="6" fill="#ffab91"/><rect x="-46" y="-62" width="92" height="10" rx="4" fill="#fff"/>'+candies+'<rect x="-38" y="-92" width="24" height="30" rx="5" fill="#fff59d" stroke="#ccc" stroke-width="2"/><rect x="-10" y="-92" width="24" height="30" rx="5" fill="#b3e5fc" stroke="#ccc" stroke-width="2"/><rect x="18" y="-92" width="24" height="30" rx="5" fill="#f8bbd0" stroke="#ccc" stroke-width="2"/><circle cx="-26" cy="-76" r="5" fill="#e53935"/><circle cx="2" cy="-76" r="5" fill="#fdd835"/><circle cx="30" cy="-76" r="5" fill="#8e24aa"/>'},
+   {name:'大泰迪熊',art:'<ellipse cx="-24" cy="-8" rx="16" ry="10" fill="#b57a47"/><ellipse cx="24" cy="-8" rx="16" ry="10" fill="#b57a47"/><ellipse cx="0" cy="-32" rx="38" ry="32" fill="#c68b59"/><ellipse cx="0" cy="-30" rx="22" ry="22" fill="#e6c29a"/><ellipse cx="-40" cy="-36" rx="10" ry="20" fill="#c68b59" transform="rotate(15 -40 -36)"/><ellipse cx="40" cy="-36" rx="10" ry="20" fill="#c68b59" transform="rotate(-15 40 -36)"/><circle cx="-26" cy="-86" r="11" fill="#c68b59"/><circle cx="26" cy="-86" r="11" fill="#c68b59"/><circle cx="0" cy="-64" r="30" fill="#c68b59"/><ellipse cx="0" cy="-56" rx="13" ry="10" fill="#e6c29a"/><ellipse cx="0" cy="-60" rx="4.5" ry="3.2" fill="#4e342e"/><circle cx="-11" cy="-70" r="3.5" fill="#222"/><circle cx="11" cy="-70" r="3.5" fill="#222"/><path d="M-6,-53q6,5 12,0" stroke="#4e342e" stroke-width="2" fill="none"/><polygon points="0,-36 -14,-44 -14,-28" fill="#e53935"/><polygon points="0,-36 14,-44 14,-28" fill="#e53935"/>'},
+   {name:'紙箱堆',art:'<rect x="-46" y="-42" width="46" height="42" fill="#d9a86c" stroke="#a97c3e" stroke-width="2"/><rect x="0" y="-42" width="44" height="42" fill="#cf9a5b" stroke="#a97c3e" stroke-width="2"/><rect x="-30" y="-88" width="58" height="46" fill="#e0b078" stroke="#a97c3e" stroke-width="2"/><path d="M-23,-42V0M22,-42V0M-1,-88V-42" stroke="#f5deb3" stroke-width="5"/><text x="-1" y="-58" font-size="16" text-anchor="middle" fill="#8d6e63" font-weight="bold">↑</text>'},
+   {name:'氣球',art:'<ellipse cx="0" cy="-58" rx="36" ry="32" fill="#ffee58"/>'+bln+'<rect x="-30" y="-28" width="60" height="28" rx="3" fill="#7e57c2"/><path d="M0,-28V0M-30,-14H30" stroke="#ffd54f" stroke-width="6"/>'},
+   {name:'飲料機',art:'<rect x="-36" y="-96" width="72" height="96" rx="6" fill="#e53935"/><rect x="-28" y="-88" width="40" height="58" rx="3" fill="#e3f2fd"/>'+cans+'<rect x="16" y="-86" width="14" height="40" rx="3" fill="#b71c1c"/><circle cx="23" cy="-76" r="3" fill="#ffd54f"/><circle cx="23" cy="-64" r="3" fill="#ffd54f"/><circle cx="23" cy="-52" r="3" fill="#ffd54f"/><rect x="-28" y="-22" width="56" height="14" rx="3" fill="#7f0000"/>'},
+   {name:'鞋盒牆',art:'<rect x="-44" y="-92" width="88" height="92" fill="#fff" stroke="#cfd8dc" stroke-width="3"/>'+[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${-40+c*28}" y="${-88+r*29}" width="26" height="24" rx="3" fill="${['#ef9a9a','#90caf9','#a5d6a7','#ffe082','#ce93d8'][(r*3+c)%5]}"/>`).join('')).join('')},
+   {name:'花桶',art:[-26,0,26].map((x,k)=>`<path d="M${x-14},-30L${x-10},0H${x+10}L${x+14},-30Z" fill="#78909c"/><circle cx="${x}" cy="${-44-k%2*10}" r="13" fill="${['#f48fb1','#fff176','#ce93d8'][k]}"/><circle cx="${x-8}" cy="${-56-k%2*10}" r="10" fill="${['#ef5350','#ffb74d','#f06292'][k]}"/><circle cx="${x+8}" cy="${-60-k%2*10}" r="10" fill="#fff"/>`).join('')}
+ ]},
+ school:{name:'歡樂學校',desc:'黑板、置物櫃、鋼琴、大地球儀…',
+  bg:'<defs><pattern id="pwd" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fff8e1"/><path d="M0,40H40" stroke="#ffecb3" stroke-width="3"/></pattern></defs><rect width="800" height="480" fill="url(#pwd)"/><rect width="800" height="26" fill="#ffcc80"/>'+
+   '<rect x="60" y="44" width="260" height="96" rx="4" fill="#2e7d32" stroke="#8d6e63" stroke-width="8"/><text x="190" y="104" font-size="26" text-anchor="middle" fill="#fff" opacity=".9">今天玩躲貓貓</text><rect x="70" y="134" width="240" height="6" fill="#a1887f"/>'+
+   '<circle cx="400" cy="80" r="26" fill="#fff" stroke="#5d4037" stroke-width="5"/><path d="M400,80V62M400,80L412,86" stroke="#333" stroke-width="3"/>'+
+   '<rect x="480" y="40" width="240" height="106" rx="6" fill="#81d4fa" stroke="#fff" stroke-width="8"/><path d="M600,40V146M480,93H720" stroke="#fff" stroke-width="6"/><circle cx="530" cy="68" r="14" fill="#fff59d"/>'+
+   poster(200,370,'🎨','#ffe0b2')+poster(360,370,'🔢','#c5e1a5')+poster(540,370,'🌍','#b3e5fc')+poster(700,370,'🏆','#f8bbd0')+
+   '<rect y="250" width="800" height="16" fill="#a1887f"/><rect y="250" width="800" height="4" fill="#bcaaa4"/><rect y="445" width="800" height="35" fill="#8d6e63"/><rect y="445" width="800" height="5" fill="#a1887f"/>',
+  spots:[
+   {name:'講桌',art:'<rect x="-40" y="-52" width="80" height="52" fill="#a1887f"/><rect x="-44" y="-60" width="88" height="10" rx="3" fill="#6d4c41"/><rect x="-30" y="-84" width="24" height="24" fill="#fff" stroke="#ccc"/><circle cx="22" cy="-72" r="12" fill="#66bb6a"/><path d="M-30,-40H30M-30,-24H30" stroke="#8d6e63" stroke-width="3"/>'},
+   {name:'置物櫃',art:[0,1,2].map(k=>`<rect x="${-44+k*30}" y="-92" width="28" height="92" rx="3" fill="${['#42a5f5','#66bb6a','#ffca28'][k]}" stroke="#fff" stroke-width="2"/><path d="M${-38+k*30},-80H${-12+k*30}M${-38+k*30},-74H${-12+k*30}" stroke="#fff" stroke-width="2"/><circle cx="${-18+k*30}" cy="-44" r="3" fill="#fff"/>`).join('')},
+   {name:'疊課桌',art:[0,1,2].map(k=>`<rect x="${-38+k*3}" y="${-28-k*22}" width="76" height="8" fill="#d7a86e" stroke="#a97c3e" stroke-width="2"/><rect x="${-32+k*3}" y="${-20-k*22}" width="5" height="20" fill="#78909c"/><rect x="${27+k*3}" y="${-20-k*22}" width="5" height="20" fill="#78909c"/>`).join('')+'<rect x="-38" y="-30" width="76" height="30" fill="#d7a86e" opacity=".4"/><rect x="-34" y="-92" width="68" height="8" fill="#d7a86e" stroke="#a97c3e" stroke-width="2"/>'},
+   {name:'掃具櫃',art:'<rect x="-30" y="-94" width="60" height="94" fill="#90a4ae" stroke="#607d8b" stroke-width="3"/><path d="M-30,-60H30M0,-94V-60" stroke="#607d8b" stroke-width="3"/><rect x="18" y="-112" width="4" height="30" fill="#8d6e63"/><circle cx="-10" cy="-30" r="3" fill="#455a64"/>'},
+   {name:'鋼琴',art:'<rect x="-46" y="-84" width="92" height="84" rx="4" fill="#263238"/><rect x="-42" y="-56" width="84" height="16" fill="#fff"/>'+[0,1,2,3,4,5].map(k=>`<rect x="${-34+k*13}" y="-56" width="7" height="10" fill="#111"/>`).join('')+'<rect x="-40" y="-78" width="80" height="14" fill="#37474f"/><rect x="-6" y="-20" width="12" height="20" fill="#111"/>'},
+   {name:'書櫃',art:'<rect x="-40" y="-92" width="80" height="92" rx="3" fill="#a1887f"/><rect x="-36" y="-88" width="72" height="84" fill="#6d4c41"/>'+books(72,3,92)},
+   {name:'大地球儀',art:'<rect x="-6" y="-26" width="12" height="26" fill="#8d6e63"/><rect x="-26" y="-6" width="52" height="6" rx="3" fill="#6d4c41"/><circle cx="0" cy="-62" r="34" fill="#4fc3f7"/><path d="M-18,-76Q-4,-86 4,-72Q-4,-60 -14,-56Q-26,-62 -18,-76ZM8,-52Q22,-56 24,-44Q18,-34 10,-40Z" fill="#81c784"/><path d="M-34,-62H34" stroke="#0288d1" stroke-width="2"/><path d="M-30,-82A38,38 0 0 1 30,-40" stroke="#ffb300" stroke-width="4" fill="none"/>'},
+   {name:'球籃',art:'<path d="M-38,-56L-30,0H30L38,-56Z" fill="#cfd8dc" stroke="#78909c" stroke-width="3"/><path d="M-20,-56L-14,0M0,-56V0M20,-56L14,0M-35,-28H35" stroke="#78909c" stroke-width="2"/><circle cx="-18" cy="-70" r="15" fill="#ff8a65"/><circle cx="14" cy="-72" r="15" fill="#ffee58"/><circle cx="-2" cy="-88" r="14" fill="#fff" stroke="#999"/>'},
+   {name:'大垃圾桶',art:'<path d="M-32,-70L-26,0H26L32,-70Z" fill="#66bb6a" stroke="#388e3c" stroke-width="3"/><rect x="-38" y="-82" width="76" height="14" rx="5" fill="#43a047"/><path d="M-14,-60V-12M0,-60V-12M14,-60V-12" stroke="#388e3c" stroke-width="3"/><text y="-30" font-size="20" text-anchor="middle">♻</text>'},
+   {name:'投影布幕',art:'<rect x="-46" y="-96" width="92" height="7" rx="3" fill="#333"/><rect x="-42" y="-89" width="84" height="86" fill="#fafafa" stroke="#ccc" stroke-width="2"/><text y="-44" font-size="20" text-anchor="middle" fill="#90a4ae" font-weight="bold">▶ 影片</text>'}
+ ]},
+ park:{name:'歡樂遊樂園',desc:'摩天輪、爆米花車、碰碰車…',
+  bg:'<defs><linearGradient id="skp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6ec6ff"/><stop offset="1" stop-color="#e3f6ff"/></linearGradient></defs><rect width="800" height="480" fill="url(#skp)"/><ellipse cx="130" cy="60" rx="60" ry="16" fill="#fff" opacity=".85"/><ellipse cx="660" cy="44" rx="50" ry="14" fill="#fff" opacity=".85"/>'+wheel+
+   '<path d="M0,420H800" stroke="#fff" stroke-width="6"/>'+[...Array(20)].map((_,i)=>`<rect x="${i*42+6}" y="396" width="8" height="48" fill="#fff"/>`).join('')+
+   '<rect y="250" width="800" height="16" fill="#a1887f"/><rect y="250" width="800" height="4" fill="#d7ccc8"/><rect y="445" width="800" height="35" fill="#66bb6a"/><rect y="445" width="800" height="6" fill="#81c784"/>',
+  spots:[
+   {name:'爆米花車',art:'<rect x="-38" y="-46" width="76" height="46" fill="#e53935"/><path d="M-38,-30H38M-38,-14H38" stroke="#fff" stroke-width="5"/><path d="M-36,-46Q-36,-92 0,-92Q36,-92 36,-46Z" fill="#fff9c4" stroke="#ccc" stroke-width="2"/><circle cx="-16" cy="-66" r="8" fill="#fff"/><circle cx="12" cy="-74" r="8" fill="#fff"/><circle cx="14" cy="-56" r="7" fill="#fff"/><circle cx="-24" cy="2" r="7" fill="#455a64"/><circle cx="24" cy="2" r="7" fill="#455a64"/>'},
+   {name:'售票亭',art:'<rect x="-34" y="-72" width="68" height="72" fill="#fff59d" stroke="#fbc02d" stroke-width="3"/><polygon points="-42,-72 0,-100 42,-72" fill="#e53935"/><rect x="-22" y="-56" width="44" height="26" fill="#81d4fa" stroke="#fff" stroke-width="3"/><text y="-12" font-size="14" text-anchor="middle" fill="#e53935" font-weight="bold">售票</text>'},
+   {name:'旋轉茶杯',art:'<ellipse cx="0" cy="-4" rx="42" ry="8" fill="#ce93d8"/><path d="M-36,-70H36Q36,-8 0,-8Q-36,-8 -36,-70Z" fill="#ff80ab" stroke="#c2185b" stroke-width="3"/><ellipse cx="0" cy="-70" rx="36" ry="8" fill="#ffc1d6" stroke="#c2185b" stroke-width="3"/><path d="M36,-56Q56,-56 52,-34Q48,-20 34,-24" stroke="#c2185b" stroke-width="6" fill="none"/><circle cx="0" cy="-38" r="6" fill="#fff"/>'},
+   {name:'碰碰車',art:'<rect x="-42" y="-34" width="84" height="30" rx="14" fill="#42a5f5" stroke="#1565c0" stroke-width="3"/><rect x="-26" y="-58" width="40" height="26" rx="10" fill="#90caf9" stroke="#1565c0" stroke-width="3"/><circle cx="-26" cy="-4" r="8" fill="#37474f"/><circle cx="26" cy="-4" r="8" fill="#37474f"/><path d="M20,-58L30,-100" stroke="#78909c" stroke-width="4"/><circle cx="30" cy="-100" r="6" fill="#ffd54f"/>'},
+   {name:'旋轉木馬',art:'<rect x="-3" y="-98" width="6" height="98" fill="#ffd54f"/><ellipse cx="0" cy="-48" rx="34" ry="18" fill="#fff" stroke="#bbb" stroke-width="2"/><circle cx="-30" cy="-66" r="13" fill="#fff" stroke="#bbb" stroke-width="2"/><path d="M-34,-80L-26,-70" stroke="#ab47bc" stroke-width="6"/><rect x="-26" y="-36" width="8" height="30" fill="#fff" stroke="#bbb"/><rect x="16" y="-36" width="8" height="30" fill="#fff" stroke="#bbb"/><path d="M34,-52Q50,-40 46,-24" stroke="#ab47bc" stroke-width="6" fill="none"/><circle cx="-34" cy="-68" r="2.5" fill="#222"/>'},
+   {name:'馬戲帳篷',art:'<polygon points="-46,0 0,-96 46,0" fill="#fff"/><polygon points="-46,0 -23,-48 -4,-4" fill="#e53935"/><polygon points="-14,-72 14,-72 0,-96" fill="#e53935"/><polygon points="4,0 24,-44 46,0" fill="#e53935"/><polygon points="-10,0 0,-34 10,0" fill="#4e342e"/>'},
+   {name:'彩色氣球',art:'<ellipse cx="0" cy="-58" rx="36" ry="32" fill="#ffee58"/>'+bln+'<rect x="-30" y="-28" width="60" height="28" rx="3" fill="#7e57c2"/><path d="M0,-28V0M-30,-14H30" stroke="#ffd54f" stroke-width="6"/>'},
+   {name:'小火車',art:'<rect x="-44" y="-46" width="58" height="36" rx="6" fill="#ef5350"/><rect x="14" y="-62" width="30" height="52" rx="6" fill="#42a5f5"/><rect x="-36" y="-70" width="14" height="26" fill="#37474f"/><rect x="20" y="-56" width="18" height="16" fill="#e3f2fd"/><circle cx="-28" cy="-6" r="10" fill="#37474f"/><circle cx="0" cy="-6" r="10" fill="#37474f"/><circle cx="30" cy="-6" r="10" fill="#37474f"/>'},
+   {name:'木箱道具',art:'<rect x="-40" y="-70" width="80" height="70" fill="#c68b59" stroke="#8d5524" stroke-width="3"/><path d="M-40,-70L40,0M40,-70L-40,0" stroke="#8d5524" stroke-width="4"/><text y="-30" font-size="28" text-anchor="middle">⭐</text>'},
+   {name:'棉花糖',art:'<polygon points="-12,0 12,0 4,-40 -4,-40" fill="#ffe0b2" stroke="#ffb74d" stroke-width="2"/><circle cx="-18" cy="-60" r="22" fill="#f8bbd0"/><circle cx="18" cy="-60" r="22" fill="#f48fb1"/><circle cx="0" cy="-78" r="22" fill="#f8bbd0"/><circle cx="0" cy="-54" r="22" fill="#f48fb1"/>'}
+ ]},
+ space:{name:'神秘太空站',desc:'太空艙、機器人、能量核心…',
+  bg:'<defs><pattern id="psp" width="100" height="480" patternUnits="userSpaceOnUse"><rect width="100" height="480" fill="#232b57"/><path d="M0,0V480" stroke="#34407a" stroke-width="3"/></pattern></defs><rect width="800" height="480" fill="url(#psp)"/><rect x="60" y="36" width="700" height="112" rx="18" fill="#0b0f2a" stroke="#90a4ae" stroke-width="8"/>'+stars+
+   '<circle cx="610" cy="92" r="38" fill="#ff8a65"/><ellipse cx="610" cy="92" rx="68" ry="9" fill="none" stroke="#ffe0b2" stroke-width="4" transform="rotate(-15 610 92)"/>'+
+   '<circle cx="200" cy="350" r="28" fill="#0b0f2a" stroke="#90a4ae" stroke-width="7"/><circle cx="196" cy="344" r="2" fill="#fff"/><circle cx="212" cy="358" r="1.6" fill="#fff"/><circle cx="590" cy="350" r="28" fill="#0b0f2a" stroke="#90a4ae" stroke-width="7"/><circle cx="582" cy="356" r="2" fill="#fff"/><circle cx="600" cy="342" r="1.6" fill="#fff"/>'+
+   '<rect y="250" width="800" height="16" fill="#607d8b"/><rect y="262" width="800" height="3" fill="#26c6da"/><rect y="445" width="800" height="35" fill="#546e7a"/><rect y="445" width="800" height="4" fill="#26c6da"/>',
+  spots:[
+   {name:'太空艙',art:'<rect x="-34" y="-92" width="68" height="92" rx="30" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><circle cx="0" cy="-62" r="15" fill="#4fc3f7" stroke="#455a64" stroke-width="4"/><path d="M-34,-20L-46,0H-30ZM34,-20L46,0H30Z" fill="#ef5350"/><rect x="-14" y="-32" width="28" height="6" fill="#90a4ae"/>'},
+   {name:'氧氣瓶',art:'<rect x="-40" y="-84" width="34" height="84" rx="14" fill="#42a5f5" stroke="#1565c0" stroke-width="3"/><rect x="6" y="-76" width="34" height="76" rx="14" fill="#ffca28" stroke="#f57f17" stroke-width="3"/><rect x="-32" y="-96" width="18" height="12" fill="#78909c"/><rect x="14" y="-88" width="18" height="12" fill="#78909c"/><text x="-23" y="-40" font-size="14" text-anchor="middle" fill="#fff" font-weight="bold">O₂</text>'},
+   {name:'控制台',art:'<path d="M-46,0V-50L-30,-70H30L46,-50V0Z" fill="#455a64" stroke="#263238" stroke-width="3"/><rect x="-32" y="-96" width="64" height="30" rx="4" fill="#0b0f2a" stroke="#26c6da" stroke-width="3"/><path d="M-24,-80H-6L0,-90L8,-76H24" stroke="#69f0ae" stroke-width="3" fill="none"/>'+[0,1,2,3,4].map(k=>`<circle cx="${-30+k*15}" cy="-46" r="5" fill="${['#ef5350','#ffca28','#66bb6a','#42a5f5','#ab47bc'][k]}"/>`).join('')},
+   {name:'機器人',art:'<rect x="-26" y="-58" width="52" height="46" rx="8" fill="#b0bec5" stroke="#607d8b" stroke-width="3"/><rect x="-22" y="-92" width="44" height="32" rx="10" fill="#cfd8dc" stroke="#607d8b" stroke-width="3"/><circle cx="-9" cy="-76" r="6" fill="#26c6da"/><circle cx="9" cy="-76" r="6" fill="#26c6da"/><path d="M0,-92V-104" stroke="#607d8b" stroke-width="3"/><circle cx="0" cy="-106" r="4" fill="#ef5350"/><rect x="-14" y="-12" width="10" height="12" fill="#78909c"/><rect x="4" y="-12" width="10" height="12" fill="#78909c"/><rect x="-42" y="-54" width="12" height="30" rx="5" fill="#90a4ae"/><rect x="30" y="-54" width="12" height="30" rx="5" fill="#90a4ae"/>'},
+   {name:'貨櫃箱',art:'<rect x="-46" y="-80" width="92" height="80" fill="#ff8a3c" stroke="#bf5a14" stroke-width="3"/><path d="M-30,-80V0M-14,-80V0M2,-80V0M18,-80V0M34,-80V0" stroke="#e0701f" stroke-width="5"/><rect x="-16" y="-60" width="32" height="14" fill="#fff" opacity=".85"/><text y="-49" font-size="11" text-anchor="middle" fill="#bf5a14" font-weight="bold">補給</text>'},
+   {name:'冷凍艙',art:'<rect x="-30" y="-96" width="60" height="96" rx="26" fill="#80deea" stroke="#00acc1" stroke-width="4"/><rect x="-20" y="-82" width="40" height="64" rx="18" fill="#e0f7fa"/><path d="M-10,-60L10,-40M10,-60L-10,-40M0,-66V-34" stroke="#4dd0e1" stroke-width="3"/><rect x="-24" y="-12" width="48" height="12" fill="#546e7a"/>'},
+   {name:'能量核心',art:'<rect x="-30" y="-24" width="60" height="24" rx="5" fill="#546e7a"/><circle cx="0" cy="-62" r="34" fill="#ffee58" opacity=".55"/><circle cx="0" cy="-62" r="24" fill="#fff176" stroke="#ffb300" stroke-width="4"/><circle cx="0" cy="-62" r="10" fill="#fff"/><path d="M-34,-62H34M0,-96V-28" stroke="#ffb300" stroke-width="2" opacity=".7"/>'},
+   {name:'太空衣櫃',art:'<rect x="-36" y="-94" width="72" height="94" rx="6" fill="#90a4ae" stroke="#546e7a" stroke-width="3"/><rect x="-28" y="-86" width="56" height="78" fill="#cfd8dc"/><circle cx="0" cy="-62" r="14" fill="#fff" stroke="#546e7a" stroke-width="3"/><rect x="-10" y="-68" width="20" height="10" rx="4" fill="#4fc3f7"/><rect x="-16" y="-46" width="32" height="30" rx="8" fill="#fff" stroke="#546e7a" stroke-width="3"/>'},
+   {name:'行星模型',art:'<rect x="-4" y="-30" width="8" height="30" fill="#78909c"/><rect x="-24" y="-6" width="48" height="6" rx="3" fill="#546e7a"/><circle cx="0" cy="-62" r="30" fill="#ab47bc"/><path d="M-22,-74Q0,-66 22,-76M-26,-56Q0,-48 26,-58" stroke="#ce93d8" stroke-width="5" fill="none"/><ellipse cx="0" cy="-62" rx="48" ry="9" fill="none" stroke="#ffe082" stroke-width="5" transform="rotate(-18 0 -62)"/>'},
+   {name:'衛星天線',art:'<rect x="-6" y="-40" width="12" height="40" fill="#78909c"/><rect x="-26" y="-8" width="52" height="8" rx="3" fill="#546e7a"/><path d="M-40,-92Q-40,-40 0,-40Q40,-40 40,-92Z" fill="#eceff1" stroke="#90a4ae" stroke-width="3"/><path d="M0,-66V-100" stroke="#90a4ae" stroke-width="4"/><circle cx="0" cy="-102" r="5" fill="#ef5350"/>'}
+ ]}
+};
+/* ===== 神祕洋房（橫向兩層樓） ===== */
+THEMES.mansion={name:'神祕洋房',desc:'壁爐、老爺鐘、古董櫃、行李箱…',
+ bg:'<defs><pattern id="pmn" width="60" height="480" patternUnits="userSpaceOnUse"><rect width="60" height="480" fill="#2f4a3b"/><path d="M30,0V480" stroke="#3d6150" stroke-width="10"/><path d="M0,0V480" stroke="#c9a24a" stroke-width="2"/></pattern></defs><rect width="800" height="480" fill="url(#pmn)"/>'+
+  [[210,60],[400,60],[590,60]].map(([x,y],k)=>`<g transform="translate(${x},${y})"><rect x="-34" y="0" width="68" height="84" fill="#c9a24a"/><rect x="-28" y="6" width="56" height="72" fill="${['#5b4a7a','#7a4a4a','#3f5a7a'][k]}"/><circle cx="0" cy="34" r="14" fill="#e8d3b0"/><path d="M-22,78Q0,48 22,78Z" fill="#e8d3b0"/></g>`).join('')+
+  wnd(590,372,.75)+wnd(210,372,.75)+
+  '<line x1="400" y1="0" x2="400" y2="20" stroke="#aaa" stroke-width="3"/><path d="M364,28Q400,52 436,28" stroke="#c9a24a" stroke-width="5" fill="none"/><circle cx="366" cy="24" r="6" fill="#ffd54f"/><circle cx="400" cy="38" r="6" fill="#ffd54f"/><circle cx="434" cy="24" r="6" fill="#ffd54f"/>'+
+  '<rect y="250" width="800" height="16" fill="#4e342e"/><rect y="250" width="800" height="4" fill="#6d4c41"/><rect y="445" width="800" height="35" fill="#3e2723"/><rect y="445" width="800" height="5" fill="#5d4037"/>',
+ spots:[
+  {name:'壁爐',art:'<rect x="-44" y="-84" width="88" height="84" fill="#6d4c41"/><rect x="-30" y="-56" width="60" height="56" fill="#1b1b1b"/><path d="M-14,0Q-18,-24 0,-34Q18,-24 14,0Z" fill="#ff9800"/><path d="M-6,0Q-8,-14 0,-20Q8,-14 6,0Z" fill="#ffee58"/><rect x="-48" y="-92" width="96" height="10" rx="3" fill="#8d6e63"/>'},
+  THEMES.castle.spots[9],THEMES.castle.spots[8],
+  {name:'大沙發',art:'<rect x="-30" y="-86" width="60" height="38" rx="12" fill="#8e2a3a"/><rect x="-46" y="-52" width="92" height="40" rx="12" fill="#8e2a3a"/><rect x="-52" y="-40" width="18" height="38" rx="8" fill="#a6384a"/><rect x="34" y="-40" width="18" height="38" rx="8" fill="#a6384a"/><rect x="-34" y="-34" width="68" height="30" rx="8" fill="#a6384a"/><rect x="-44" y="-12" width="8" height="12" fill="#4e342e"/><rect x="36" y="-12" width="8" height="12" fill="#4e342e"/>'},
+  THEMES.school.spots[4],
+  {name:'古董櫃',art:'<rect x="-36" y="-96" width="72" height="96" rx="4" fill="#5d4037"/><rect x="-28" y="-88" width="56" height="48" fill="#a5d6f7" opacity=".6"/><path d="M0,-88V-40M-28,-64H28" stroke="#3e2723" stroke-width="3"/><rect x="-28" y="-34" width="56" height="28" fill="#6d4c41"/><circle cx="0" cy="-20" r="3" fill="#ffd54f"/>'},
+  THEMES.castle.spots[0],THEMES.castle.spots[6],THEMES.school.spots[6],
+  {name:'行李箱',art:'<rect x="-40" y="-56" width="80" height="56" rx="8" fill="#a0522d" stroke="#6d3a1f" stroke-width="3"/><rect x="-14" y="-70" width="28" height="14" rx="5" fill="none" stroke="#6d3a1f" stroke-width="4"/><rect x="-6" y="-34" width="12" height="10" fill="#ffd54f"/><path d="M-40,-34H40" stroke="#6d3a1f" stroke-width="3"/>'}
+ ]};
+
+/* ===== 神祕村（俯視大地圖） ===== */
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const LAND=[[200,300],[420,110],[1000,90],[1400,260],[1480,620],[1250,900],[700,930],[300,820],[150,560]];
+let CURLAND=LAND;
+const inLand=(x,y)=>{let c=false;const L_=CURLAND;for(let i=0,j=L_.length-1;i<L_.length;j=i++){const [xi,yi]=L_[i],[xj,yj]=L_[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c};
+const ROADS=[[[420,260],[560,330],[800,420],[1180,560]],[[560,330],[480,470],[260,520]],[[480,470],[480,760],[640,820]],[[480,760],[290,740]],[[800,420],[900,600],[1000,780]],[[1180,560],[1280,330]],[[900,600],[640,820]],[[800,420],[1060,430]],[[1180,560],[1340,480]],[[900,600],[720,640]]];
+const dseg=(px,py,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/(dx*dx+dy*dy)));return Math.hypot(px-a[0]-t*dx,py-a[1]-t*dy)};
+const bx=(x,y,w,h,d,c)=>`<g transform="translate(${x},${y})"><polygon points="${w/2},0 ${w/2+d},${-d*.5} ${w/2+d},${-h-d*.5} ${w/2},${-h}" fill="${c[1]}"/><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" fill="${c[0]}"/><polygon points="${-w/2},${-h} ${w/2},${-h} ${w/2+d},${-h-d*.5} ${-w/2+d},${-h-d*.5}" fill="${c[2]}"/></g>`;
+const wg=(w,h,cols,rows,col)=>{let s='';const cw=w/cols,rh=h/rows;for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)s+=`<rect x="${-w/2+c*cw+cw*.25}" y="${-h+r*rh+rh*.22}" width="${cw*.5}" height="${rh*.5}" fill="${col}" stroke="#fff8" stroke-width="1"/>`;return s};
+const lab=t=>`<text y="28" font-size="16" text-anchor="middle" font-weight="800" fill="#fff" stroke="#3b2f4a" stroke-width="4" style="paint-order:stroke">${t}</text>`;
+const shd=(rx)=>`<ellipse cx="${rx*.15}" cy="3" rx="${rx}" ry="${rx*.16}" fill="#0004"/>`;
+const ferris=(()=>{let o=`<path d="M0,-72L-34,0M0,-72L34,0" stroke="#8d6e63" stroke-width="7"/><g transform="translate(0,-76)"><circle r="62" fill="none" stroke="#ef5350" stroke-width="5"/><circle r="36" fill="none" stroke="#ffb74d" stroke-width="3"/>`;for(let k=0;k<8;k++){const a=k*Math.PI/4,x=(Math.cos(a)*62).toFixed(1),y=(Math.sin(a)*62).toFixed(1);o+=`<line x2="${x}" y2="${y}" stroke="#ef5350" stroke-width="3"/><circle cx="${x}" cy="${y}" r="9" fill="${['#42a5f5','#ffd54f','#66bb6a','#ab47bc'][k%4]}" stroke="#fff" stroke-width="2"/>`}return o+'<circle r="7" fill="#fff" stroke="#ef5350" stroke-width="3"/></g>'})();
+const VS=[
+ {name:'學校',house:'school',x:560,y:330,art:shd(105)+bx(0,0,170,54,34,['#efdcb0','#cdb98c','#b0603c'])+wg(170,54,8,2,'#7fb6e8')+'<rect x="-9" y="-24" width="18" height="24" fill="#8d5524"/>'+bx(0,-54,44,40,20,['#e2cc9a','#c3ad7c','#9b5a3a'])+'<circle cx="0" cy="-76" r="11" fill="#fff" stroke="#5d4037" stroke-width="3"/><path d="M0,-76V-84M0,-76L6,-73" stroke="#333" stroke-width="2.5"/><path d="M0,-104V-132" stroke="#555" stroke-width="3"/><polygon points="0,-132 22,-126 0,-120" fill="#e53935"/>'+lab('🚪學校')},
+ {name:'洋房',house:'mansion',x:1180,y:560,art:shd(92)+bx(0,0,132,78,30,['#efe3c8','#d2c3a0','#4a3566'])+wg(132,78,5,2,'#ffe082')+'<polygon points="-70,-78 0,-130 70,-78" fill="#4a3566"/><polygon points="70,-78 100,-93 30,-145 0,-130" fill="#35264b"/><rect x="38" y="-124" width="12" height="30" fill="#8d6e63"/><rect x="-30" y="-52" width="6" height="52" fill="#fff"/><rect x="24" y="-52" width="6" height="52" fill="#fff"/><rect x="-11" y="-36" width="22" height="36" rx="11" fill="#5d4037"/><circle cx="0" cy="-92" r="9" fill="#ffe082" stroke="#fff" stroke-width="2"/>'+lab('🚪神祕洋房')},
+ {name:'摩天輪',x:480,y:760,art:shd(60)+ferris+lab('摩天輪')},
+ {name:'旋轉木馬',x:650,y:830,art:shd(70)+'<ellipse cx="0" cy="-6" rx="62" ry="20" fill="#f8bbd0" stroke="#e57399" stroke-width="3"/><path d="M-44,-6V-62M-14,-2V-62M16,-2V-62M46,-6V-62" stroke="#ffd54f" stroke-width="5"/><polygon points="-68,-62 68,-62 0,-124" fill="#fff"/><polygon points="-68,-62 -34,-62 0,-124" fill="#ef5350"/><polygon points="0,-124 34,-62 68,-62" fill="#ef5350" opacity=".0"/><polygon points="-0,-124 0,-62 34,-62" fill="#ef5350"/><path d="M0,-124V-142" stroke="#555" stroke-width="3"/><polygon points="0,-142 16,-137 0,-132" fill="#42a5f5"/>'+lab('旋轉木馬')},
+ {name:'貨櫃碼頭',x:260,y:520,art:shd(90)+[[-50,0],[0,0],[50,0],[-25,-24],[25,-24],[0,-48]].map(([x,y],k)=>bx(x,y,44,22,14,[['#ef5350','#42a5f5','#ffca28','#66bb6a','#ab47bc','#ff8a65'][k],'#0003','#ffffff55'])).join('')+'<path d="M-70,0V-90H70V0M-70,-90L-90,-60M70,-90L90,-60" stroke="#c62828" stroke-width="5" fill="none"/><rect x="-6" y="-90" width="12" height="14" fill="#ffd54f"/>'+lab('貨櫃碼頭')},
+ {name:'燈塔',x:290,y:745,art:shd(40)+'<ellipse cx="0" cy="0" rx="34" ry="10" fill="#9e9e9e"/><polygon points="-18,-4 18,-4 11,-112 -11,-112" fill="#fff" stroke="#bdbdbd" stroke-width="2"/><polygon points="-16,-26 16,-26 15,-46 -15,-46" fill="#e53935"/><polygon points="-12,-72 12,-72 11,-92 -11,-92" fill="#e53935"/><rect x="-14" y="-124" width="28" height="14" fill="#ffee58" stroke="#f9a825" stroke-width="2"/><polygon points="-18,-124 18,-124 0,-142" fill="#c62828"/><circle cx="0" cy="-117" r="26" fill="#ffee58" opacity=".28"/>'+lab('燈塔')},
+ {name:'百貨大樓',house:'mall',x:420,y:265,art:shd(90)+bx(-38,0,42,120,16,['#8aa4c8','#6d86aa','#aebfd8'])+wg(42,120,3,8,'#e3f2ff')+bx(6,6,46,170,18,['#9fb0cf','#7d90b3','#c1cde3'])+wg(46,170,3,11,'#e3f2ff')+bx(50,0,38,100,14,['#b6a38f','#97866f','#d3c3ad'])+wg(38,100,3,7,'#fff3d6')+lab('🚪百貨大樓')},
+ {name:'工地',x:455,y:510,art:shd(80)+'<rect x="-50" y="-70" width="70" height="70" fill="none" stroke="#fbc02d" stroke-width="4"/><path d="M-50,-35H20M-15,-70V0M-50,-70L20,0M20,-70L-50,0" stroke="#fbc02d" stroke-width="3"/><rect x="34" y="-150" width="8" height="150" fill="#ffb300"/><path d="M-30,-150H100" stroke="#ffb300" stroke-width="8"/><path d="M-30,-150L34,-170L100,-150" stroke="#ffb300" stroke-width="3" fill="none"/><path d="M80,-146V-96" stroke="#555" stroke-width="2"/><rect x="72" y="-96" width="16" height="12" fill="#ef6c00"/><polygon points="52,0 60,-22 68,0" fill="#ff7043"/><polygon points="-62,0 -54,-22 -46,0" fill="#ff7043"/>'+lab('工地')},
+ {name:'池塘涼亭',x:900,y:605,art:'<ellipse cx="0" cy="8" rx="112" ry="54" fill="#6ec6ff" stroke="#e6f6ff" stroke-width="6"/><ellipse cx="-50" cy="20" rx="26" ry="7" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><ellipse cx="0" cy="0" rx="40" ry="12" fill="#bcaaa4"/><path d="M-30,0V-44M30,0V-44M0,6V-44" stroke="#8d6e63" stroke-width="5"/><polygon points="-48,-44 48,-44 0,-84" fill="#c0392b"/><polygon points="0,-84 48,-44 14,-44" fill="#9b2c20"/>'+lab('池塘涼亭')},
+ {name:'麥田',x:1000,y:790,art:'<polygon points="-110,10 70,10 110,-30 -70,-30" fill="#e6c14f" stroke="#c9a227" stroke-width="3"/>'+[...Array(9)].map((_,k)=>`<path d="M${-96+k*18},8L${-56+k*18},-28" stroke="#c9a227" stroke-width="3"/>`).join('')+'<path d="M0,0V-48M-16,-34H16" stroke="#8d6e43" stroke-width="5"/><circle cx="0" cy="-56" r="9" fill="#f5deb3" stroke="#8d6e43" stroke-width="2"/><polygon points="-14,-62 14,-62 0,-80" fill="#7b5230"/>'+lab('麥田')},
+ {name:'森林小木屋',x:1285,y:335,art:shd(50)+bx(0,0,86,48,22,['#b07a4a','#8d5f36','#7a3b24'])+'<polygon points="-50,-48 0,-92 50,-48" fill="#7a3b24"/><polygon points="50,-48 72,-59 22,-103 0,-92" fill="#5d2d1b"/><rect x="-10" y="-30" width="20" height="30" fill="#4e342e"/><rect x="26" y="-100" width="10" height="22" fill="#6d4c41"/><circle cx="32" cy="-112" r="6" fill="#fff" opacity=".7"/>'+lab('森林小木屋')},
+ {name:'古井',x:800,y:425,art:shd(34)+'<ellipse cx="0" cy="-8" rx="30" ry="12" fill="#9e9e9e" stroke="#757575" stroke-width="3"/><ellipse cx="0" cy="-12" rx="22" ry="8" fill="#37474f"/><path d="M-28,-10V-60M28,-10V-60" stroke="#6d4c41" stroke-width="5"/><polygon points="-40,-60 40,-60 0,-88" fill="#a0522d"/><path d="M0,-60V-34" stroke="#555" stroke-width="2"/><rect x="-5" y="-34" width="10" height="10" fill="#8d6e43"/>'+lab('古井')},
+ {name:'三合院',house:'courtyard',x:720,y:640,art:shd(120)+bx(0,0,110,52,20,['#d2775a','#b2604a','#8a3f2e'])+'<polygon points="-68,-52 68,-52 52,-78 -52,-78" fill="#455a64"/><polygon points="52,-78 68,-52 88,-62 72,-88" fill="#37474f"/><rect x="-12" y="-36" width="24" height="36" fill="#7b241c"/><circle cx="-34" cy="-30" r="7" fill="#e53935"/><circle cx="34" cy="-30" r="7" fill="#e53935"/>'+bx(-88,8,50,36,18,['#c0634a','#a14d38','#8a3f2e'])+'<polygon points="-118,-28 -58,-28 -66,-48 -110,-48" fill="#455a64"/>'+bx(88,8,50,36,18,['#c0634a','#a14d38','#8a3f2e'])+'<polygon points="58,-28 118,-28 110,-48 66,-48" fill="#455a64"/>'+lab('🚪三合院')},
+ {name:'太空研究所',house:'space',x:1060,y:430,art:shd(100)+bx(0,0,120,46,24,['#e8edf4','#c3ccd8','#fafcff'])+wg(120,46,5,1,'#4fc3f7')+'<path d="M-34,-46a34,34 0 0 1 68,0Z" fill="#b0bec5" stroke="#78909c" stroke-width="3"/><path d="M-6,-80L6,-80L4,-46L-4,-46Z" fill="#37474f"/><path d="M30,-50V-104M22,-96H38" stroke="#607d8b" stroke-width="3" fill="none"/><rect x="-11" y="-30" width="22" height="30" fill="#455a64"/><polygon points="92,0 100,-46 108,0" fill="#fff" stroke="#b0bec5" stroke-width="2"/><polygon points="100,-46 95,-58 105,-58" fill="#ef5350"/><polygon points="92,0 86,-10 92,-16" fill="#ef5350"/><polygon points="108,0 114,-10 108,-16" fill="#ef5350"/>'+lab('🚪太空研究所')},
+ {name:'城堡',house:'castle',x:1340,y:480,art:shd(100)+bx(0,0,96,64,22,['#cfd8dc','#9aa7ad','#b0bec5'])+[...Array(6)].map((_,k)=>`<rect x="${-46+k*16}" y="-72" width="9" height="8" fill="#b0bec5"/>`).join('')+[-64,64].map(x=>bx(x,4,30,92,12,['#d5dde1','#a3b0b6','#b8c4c9'])+`<polygon points="${x-22},-88 ${x+22},-88 ${x},-130" fill="#e53935"/><path d="M${x},-130V-146" stroke="#555" stroke-width="3"/><polygon points="${x},-146 ${x+16},-141 ${x},-136" fill="#ffd54f"/>`).join('')+'<path d="M-14,0V-26a14,14 0 0 1 28,0V0Z" fill="#5d4037"/>'+lab('🚪城堡')}
+];
+THEMES.village={name:'神祕村',desc:'整座村子都能逛！點房子的門就能走進去，裡面也有人躲',world:'map',vb:'0 0 1600 1000',
+ bg:(()=>{
+  const R=rng(11);let s='<defs><linearGradient id="vsea" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2c4f9f"/><stop offset="1" stop-color="#4f86d6"/></linearGradient><symbol id="vt" overflow="visible"><ellipse cy="1" rx="10" ry="3.5" fill="#0003"/><rect x="-2.5" y="-9" width="5" height="9" fill="#6d4c41"/><circle cy="-18" r="12" fill="#4c9a2a"/><circle cx="-4" cy="-21" r="7" fill="#7cc242" opacity=".85"/></symbol><symbol id="vp" overflow="visible"><ellipse cy="1" rx="9" ry="3" fill="#0003"/><rect x="-2" y="-6" width="4" height="6" fill="#6d4c41"/><polygon points="-12,-6 12,-6 0,-24" fill="#2e7d32"/><polygon points="-10,-16 10,-16 0,-34" fill="#388e3c"/><polygon points="-7,-27 7,-27 0,-42" fill="#43a047"/></symbol></defs>';
+  s+='<rect width="1600" height="1000" fill="url(#vsea)"/>';
+  for(let k=0;k<90;k++){const x=R()*1600,y=R()*1000;if(!inLand(x,y))s+=`<path d="M${x.toFixed(0)},${y.toFixed(0)}q10,-6 20,0t20,0" stroke="#fff" stroke-width="2" fill="none" opacity=".35"/>`}
+  const lp=LAND.map(p=>p.join(',')).join(' ');
+  s+=`<polygon points="${lp}" fill="#f4ecc8" stroke="#f4ecc8" stroke-width="34" stroke-linejoin="round"/><polygon points="${lp}" fill="#aad76e"/>`;
+  for(let k=0;k<26;k++){const x=R()*1600,y=R()*1000;if(inLand(x,y))s+=`<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${40+R()*60}" ry="${20+R()*30}" fill="#98c95e" opacity=".6"/>`}
+  s+='<path d="M175,420Q120,460 130,520" stroke="#e8d9a0" stroke-width="30" fill="none" stroke-linecap="round"/>';
+  s+='<g transform="translate(70,600)"><polygon points="-70,0 70,0 52,26 -52,26" fill="#37474f"/>'+[[-40,0],[0,0],[40,0],[-20,-18],[20,-18]].map(([x,y],k)=>bx(x,y,34,16,10,[['#ef5350','#42a5f5','#ffca28','#66bb6a','#ab47bc'][k],'#0003','#fff5'])).join('')+'<rect x="50" y="-30" width="22" height="30" fill="#eceff1"/></g>';
+  s+='<g transform="translate(120,860)"><polygon points="-30,0 30,0 22,14 -22,14" fill="#c62828"/><rect x="-6" y="-14" width="12" height="14" fill="#fff"/></g>';
+  const mt=(x,y,w,h,a,b)=>`<polygon points="${x-w/2},${y} ${x},${y-h} ${x+w/2},${y}" fill="${a}"/><polygon points="${x},${y-h} ${x+w/2},${y} ${x+w*.08},${y}" fill="${b}"/>`;
+  s+=mt(1060,260,260,190,'#6f9a62','#527a4c')+mt(1180,300,320,220,'#648f5a','#4a7545')+mt(1330,340,280,200,'#6f9a62','#527a4c')+mt(1260,170,240,140,'#7aa56c','#5b8553')+mt(1420,500,220,170,'#648f5a','#4a7545');
+  for(const r of ROADS){const d=r.map((p,i)=>(i?'L':'M')+p.join(',')).join('');s+=`<path d="${d}" stroke="#a89a73" stroke-width="40" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+  for(const r of ROADS){const d=r.map((p,i)=>(i?'L':'M')+p.join(',')).join('');s+=`<path d="${d}" stroke="#e3d6ad" stroke-width="32" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}
+  const tr=[];let tries=0;
+  while(tr.length<260&&tries++<4000){
+   const x=R()*1600,y=R()*1000;
+   if(!(inLand(x,y)&&inLand(x-30,y)&&inLand(x+30,y)&&inLand(x,y-30)&&inLand(x,y+30)))continue;
+   if(VS.some(p=>Math.hypot(p.x-x,(p.y-y)*1.2)<(p.name==='池塘涼亭'||p.name==='麥田'?150:105)))continue;
+   if(ROADS.some(r=>r.slice(1).some((q,i)=>dseg(x,y,r[i],q)<40)))continue;
+   const dense=(x>1000||y<300)?.95:.3;if(R()>dense)continue;
+   tr.push([x,y,R()<.4?'vp':'vt']);
+  }
+  tr.sort((a,b)=>a[1]-b[1]);
+  s+=tr.map(([x,y,t])=>`<use href="#${t}" x="${x.toFixed(0)}" y="${y.toFixed(0)}"/>`).join('');
+  [[1090,700]].forEach(([x,y],k)=>{s+=shd(34).replace('<ellipse','<ellipse transform="translate('+x+','+y+')"')+bx(x,y,44,30,16,[['#f2c6a0','#e0b088','#b5533c'],['#f6dca8','#e2c690','#4a7aa8'],['#dfe8f0','#c5d2de','#c05a45'],['#f2c6a0','#e0b088','#4a7aa8']][k])});
+  return s;
+ })(),
+ spots:VS
+};
+
+
+/* ---------- 七個主題改成像神祕村的俯視大場景 ---------- */
+(()=>{
+ const L8=[[240,290],[1360,290],[1440,360],[1440,800],[1360,880],[240,880],[160,800],[160,360]];
+ const pts=[[320,420],[580,380],[840,420],[1100,380],[1320,450],[340,700],[600,750],[900,730],[1160,770],[1320,700]];
+ const cl=(x,y,s)=>`<g transform="translate(${x},${y}) scale(${s})" fill="#fff" opacity=".9"><ellipse rx="50" ry="18"/><ellipse cx="-30" cy="6" rx="30" ry="14"/><ellipse cx="34" cy="4" rx="34" ry="14"/></g>`;
+ const defs={
+  castle:{outer:'#8ecbf0',ground:'#9bd16a',edge:'#8d97a3',path:'#cfc6b0',tree:1,
+   back:()=>cl(260,110,1.4)+cl(1180,90,1.2)+`<polygon points="0,260 200,120 420,260" fill="#7aa0b8"/><polygon points="1100,260 1380,110 1600,260" fill="#7aa0b8"/>`+bx(800,270,300,120,40,['#cfd8dc','#9aa7ad','#b0bec5'])+[560,1040].map(x=>bx(x,274,90,190,24,['#d5dde1','#a3b0b6','#b8c4c9'])+`<polygon points="${x-52},${84} ${x+52},${84} ${x},${10}" fill="#e53935"/>`).join('')+`<path d="M740,270V200a60,60 0 0 1 120,0V270Z" fill="#5d4037"/><rect x="0" y="262" width="1600" height="22" fill="#9aa7ad"/>`+[...Array(30)].map((_,k)=>`<rect x="${k*54+8}" y="248" width="30" height="16" fill="#b0bec5"/>`).join(''),
+   deco:()=>`<circle cx="800" cy="590" r="70" fill="#8ecbf0" stroke="#cfd8dc" stroke-width="12"/><circle cx="800" cy="590" r="26" fill="#cfd8dc"/><path d="M800,590V540" stroke="#fff" stroke-width="5"/>`},
+  courtyard:{outer:'#b9d7ea',ground:'#d9c7a0',edge:'#a06a4a',path:'#c0a678',tree:1,
+   back:()=>cl(300,100,1.3)+bx(800,270,420,100,34,['#d2775a','#b2604a','#8a3f2e'])+`<polygon points="560,170 1040,170 1010,110 590,110" fill="#455a64"/><rect x="770" y="190" width="60" height="80" fill="#7b241c"/>`+[-1,1].map(d=>bx(800+d*330,280,140,80,26,['#c0634a','#a14d38','#8a3f2e'])+`<polygon points="${800+d*330-84},200 ${800+d*330+84},200 ${800+d*330+60},150 ${800+d*330-60},150" fill="#455a64"/>`).join('')+[600,700,900,1000].map(x=>`<circle cx="${x}" cy="215" r="10" fill="#e53935"/>`).join(''),
+   deco:()=>`<ellipse cx="800" cy="590" rx="90" ry="44" fill="#6ec6ff" stroke="#fff" stroke-width="8"/><ellipse cx="760" cy="596" rx="22" ry="6" fill="none" stroke="#fff" stroke-width="2"/>`+[...Array(12)].map((_,k)=>`<rect x="${220+k*95}" y="${860}" width="60" height="12" fill="#b08050"/>`).join('')},
+  mall:{outer:'#c9d3e6',ground:'#eeeaf4',edge:'#7b6fa0',path:'#d6cfe6',tree:0,
+   back:()=>bx(800,270,1000,200,40,['#f4cfe0','#d9a9c4','#fff'])+`<rect x="300" y="110" width="1000" height="60" fill="#7b6fa0"/><text x="800" y="154" font-size="46" font-weight="900" text-anchor="middle" fill="#fff">百貨公司  ★ 大特賣 ★</text>`+[...Array(8)].map((_,k)=>`<rect x="${340+k*115}" y="190" width="80" height="70" fill="#cfe9ff" stroke="#fff" stroke-width="4"/>`).join('')+`<rect x="740" y="190" width="120" height="80" fill="#90caf9" stroke="#fff" stroke-width="5"/>`,
+   deco:()=>`<circle cx="800" cy="590" r="64" fill="#9be0ff" stroke="#fff" stroke-width="10"/><circle cx="800" cy="590" r="20" fill="#fff"/>`+[260,540,1060,1340].map(x=>`<g transform="translate(${x},330)"><rect x="-26" y="-14" width="52" height="30" rx="6" fill="#9b6a4a"/><circle cy="-30" r="24" fill="#66bb6a"/></g>`).join('')},
+  school:{outer:'#9fd4f5',ground:'#e1c07a',edge:'#79a24c',path:'#f0dca0',tree:1,
+   back:()=>cl(240,100,1.3)+bx(800,270,520,110,36,['#efdcb0','#cdb98c','#b0603c'])+wg(520,110,10,2,'#7fb6e8')+bx(800,160,110,70,28,['#e2cc9a','#c3ad7c','#9b5a3a'])+`<circle cx="800" cy="100" r="20" fill="#fff" stroke="#5d4037" stroke-width="4"/><path d="M800,100V86M800,100L811,106" stroke="#333" stroke-width="3"/><rect x="778" y="228" width="44" height="42" fill="#8d5524"/>`,
+   deco:()=>`<ellipse cx="800" cy="600" rx="150" ry="70" fill="none" stroke="#fff" stroke-width="6"/><ellipse cx="800" cy="600" rx="110" ry="46" fill="#7fb85a" stroke="#fff" stroke-width="3"/>`+[...Array(40)].map((_,k)=>`<path d="M${180+k*30},884v-34" stroke="#fff" stroke-width="3"/>`).join('')},
+  park:{outer:'#a5dcf7',ground:'#f7dfa0',edge:'#ef6c9c',path:'#f3a8c4',tree:1,
+   back:()=>cl(300,100,1.3)+cl(1200,110,1.5)+`<g transform="translate(300,270)">${ferris}</g>`+`<path d="M640,270V180Q800,90 960,180V270" stroke="#ef5350" stroke-width="22" fill="none"/><text x="800" y="150" font-size="44" font-weight="900" text-anchor="middle" fill="#ef5350" stroke="#fff" stroke-width="6" paint-order="stroke">歡樂遊樂園</text>`+[...Array(7)].map((_,k)=>`<g transform="translate(${1100+k*60},${180+(k%2)*20})"><ellipse rx="16" ry="20" fill="${['#ef5350','#ffca28','#42a5f5','#66bb6a','#ab47bc','#ff8a65','#26c6da'][k]}"/><path d="M0,20L0,70" stroke="#999"/></g>`).join(''),
+   deco:()=>`<circle cx="800" cy="590" r="66" fill="#ffe082" stroke="#fff" stroke-width="10"/>`+[...Array(8)].map((_,k)=>`<circle cx="${800+Math.cos(k*.785)*66}" cy="${590+Math.sin(k*.785)*66}" r="6" fill="${['#ef5350','#42a5f5','#66bb6a','#ab47bc'][k%4]}"/>`).join('')},
+  space:{outer:'#0b1033',ground:'#37474f',edge:'#26c6da',path:'#546e7a',tree:0,
+   back:()=>[...Array(70)].map((_,k)=>`<circle cx="${(k*211)%1600}" cy="${(k*97)%260}" r="${1+k%3}" fill="#fff" opacity=".8"/>`).join('')+`<circle cx="1280" cy="140" r="70" fill="#d1c4e9"/><circle cx="1250" cy="120" r="14" fill="#b39ddb"/><circle cx="260" cy="150" r="44" fill="#ef9a9a"/><ellipse cx="260" cy="150" rx="80" ry="12" fill="none" stroke="#ffcdd2" stroke-width="5"/>`+bx(800,270,360,90,30,['#e8edf4','#c3ccd8','#fafcff'])+`<path d="M640,180a160,160 0 0 1 320,0Z" fill="#b0bec5" stroke="#78909c" stroke-width="5"/>`,
+   deco:()=>`<circle cx="800" cy="590" r="80" fill="#455a64" stroke="#26c6da" stroke-width="8"/><circle cx="800" cy="590" r="40" fill="#26c6da" opacity=".5"/>`+[...Array(14)].map((_,k)=>`<circle cx="${200+k*80}" cy="${300+(k%2)*580}" r="6" fill="#26c6da"/>`).join('')},
+  mansion:{outer:'#5a4a7a',ground:'#5f8f4a',edge:'#3e5a32',path:'#bda98a',tree:1,
+   back:()=>`<rect width="1600" height="290" fill="#6d5c93"/><circle cx="1300" cy="90" r="46" fill="#fff59d"/>`+bx(800,274,300,120,40,['#efe3c8','#d2c3a0','#4a3566'])+`<polygon points="630,154 800,70 970,154" fill="#4a3566"/><rect x="778" y="210" width="44" height="64" rx="22" fill="#5d4037"/>`+[620,980].map(x=>`<rect x="${x-14}" y="200" width="28" height="74" fill="#efe3c8"/>`).join('')+wg(300,120,5,2,'#ffe082'),
+   deco:()=>`<circle cx="800" cy="590" r="64" fill="#7e9cb8" stroke="#cfd8dc" stroke-width="10"/><circle cx="800" cy="590" r="20" fill="#cfd8dc"/>`+[260,540,1060,1340].map(x=>`<g transform="translate(${x},520)"><rect x="-3" y="-60" width="6" height="60" fill="#3e3e3e"/><circle cy="-66" r="9" fill="#ffe082"/></g>`).join('')+[...Array(10)].map((_,k)=>`<ellipse cx="${200+k*130}" cy="860" rx="40" ry="18" fill="#2f5a2a"/>`).join('')}
+ };
+
+ const ocean={outer:'#0d3b66',ground:'#f2dfa0',edge:'#2a9d8f',path:'#e6cf86',tree:0,
+  back:()=>`<rect width="1600" height="290" fill="#1976d2"/>`+[...Array(22)].map((_,k)=>`<path d="M${k*80-20},${60+(k%3)*50}q20,-18 40,0t40,0" stroke="#90caf9" stroke-width="5" fill="none"/>`).join('')+[...Array(12)].map((_,k)=>`<circle cx="${100+k*130}" cy="${200+(k%4)*18}" r="${6+k%3*3}" fill="#e3f2fd" opacity=".7"/>`).join('')+`<g transform="translate(1200,170)"><ellipse rx="46" ry="22" fill="#ff8a65"/><polygon points="40,0 74,-22 74,22" fill="#ff8a65"/><circle cx="-20" cy="-5" r="5" fill="#222"/></g>`,
+  deco:()=>`<circle cx="800" cy="590" r="70" fill="#4dd0e1" stroke="#fff" stroke-width="8"/>`+[...Array(14)].map((_,k)=>`<path d="M${200+k*90},${860}q-10,-30 0,-60q10,30 0,60" fill="#2e7d32"/>`).join('')};
+ const dino={outer:'#7cb342',ground:'#c5e1a5',edge:'#558b2f',path:'#d7c49e',tree:1,
+  back:()=>cl(300,100,1.3)+`<polygon points="500,290 800,60 1100,290" fill="#8d6e63"/><polygon points="740,100 800,60 860,100 830,120 800,100 770,120" fill="#ff7043"/><path d="M800,60q-20,-40 10,-60" stroke="#9e9e9e" stroke-width="14" fill="none" opacity=".6"/>`+[...Array(6)].map((_,k)=>`<polygon points="${100+k*250},290 ${150+k*250},210 ${200+k*250},290" fill="#6d9a3c"/>`).join(''),
+  deco:()=>`<ellipse cx="800" cy="590" rx="90" ry="46" fill="#4fc3f7" stroke="#fff" stroke-width="6"/>`+[...Array(8)].map((_,k)=>`<ellipse cx="${260+k*150}" cy="${340+(k%3)*40}" rx="14" ry="9" fill="#a1887f"/>`).join('')};
+ const snow={outer:'#bfe0fa',ground:'#fdfeff',edge:'#8fc1ec',path:'#e1eef9',tree:0,
+  back:()=>cl(260,100,1.3)+`<polygon points="100,290 360,90 620,290" fill="#9ec9ee"/><polygon points="300,130 360,90 420,130 390,142 360,125 330,142" fill="#fff"/><polygon points="700,290 1000,60 1300,290" fill="#8fb9e0"/><polygon points="930,100 1000,60 1070,100 1035,114 1000,96 965,114" fill="#fff"/>`+[...Array(30)].map((_,k)=>`<circle cx="${(k*173)%1600}" cy="${(k*61)%270}" r="4" fill="#fff"/>`).join(''),
+  deco:()=>`<ellipse cx="800" cy="590" rx="100" ry="50" fill="#b3e5fc" stroke="#fff" stroke-width="8"/><path d="M730,590l30,-10M830,600l30,-14" stroke="#fff" stroke-width="4"/>`+[...Array(16)].map((_,k)=>`<g transform="translate(${200+k*76},${330+(k*53)%520})" fill="#d6ecff"><ellipse rx="26" ry="9"/></g>`).join('')};
+ const candy={outer:'#ffd6ec',ground:'#fff0f6',edge:'#ff80ab',path:'#ffc1d9',tree:0,
+  back:()=>cl(300,100,1.3)+[...Array(9)].map((_,k)=>`<g transform="translate(${120+k*170},230)"><rect x="-5" y="-110" width="10" height="110" fill="#fff"/><circle cy="-120" r="${34+k%3*6}" fill="${['#ff5c8a','#ffca28','#66bb6a','#42a5f5','#ab47bc'][k%5]}"/><circle cy="-120" r="${18+k%3*3}" fill="#fff" opacity=".6"/></g>`).join(''),
+  deco:()=>`<circle cx="800" cy="590" r="70" fill="#ffb74d" stroke="#fff" stroke-width="8"/><circle cx="800" cy="590" r="24" fill="#fff0f6"/>`+[...Array(18)].map((_,k)=>`<circle cx="${220+(k*67)%1000}" cy="${340+(k*91)%500}" r="7" fill="${['#ff5c8a','#ffca28','#66bb6a','#42a5f5'][k%4]}"/>`).join('')};
+ const farm={outer:'#a5d6f7',ground:'#a8d672',edge:'#6b8e3a',path:'#d8bf8a',tree:1,
+  back:()=>cl(300,100,1.3)+bx(1100,274,200,110,34,['#e57373','#c0504a','#8d3b3b'])+`<polygon points="990,164 1100,100 1210,164" fill="#6d4c41"/><rect x="1070" y="210" width="60" height="64" fill="#fff"/>`+`<rect x="300" y="150" width="30" height="124" fill="#cfd8dc"/><ellipse cx="315" cy="150" rx="26" ry="34" fill="#b0bec5"/>`+[...Array(20)].map((_,k)=>`<path d="M${40+k*80},284v-30h50v30" stroke="#fff" stroke-width="5" fill="none"/>`).join(''),
+  deco:()=>`<ellipse cx="800" cy="590" rx="90" ry="46" fill="#4fc3f7" stroke="#8d6e63" stroke-width="8"/>`+[...Array(7)].map((_,k)=>`<path d="M${240+k*150},880v-80M${260+k*150},880v-70M${280+k*150},880v-80" stroke="#f9a825" stroke-width="6"/>`).join('')};
+ Object.assign(defs,{ocean,dino,snow,candy,farm});
+ const E=(n,e)=>({name:n,art:`<text text-anchor="middle" font-size="76" y="-2">${e}</text>`});
+ const NEW={
+  ocean:{name:'海底世界',desc:'潛進海底，在貝殼、沉船和水晶宮之間找朋友！',spots:[E('大貝殼','🐚'),E('章魚岩','🐙'),E('沉船','🚢'),E('大船錨','⚓'),E('石像','🗿'),E('古老水壺','🏺'),E('海草林','🌿'),E('水晶宮','🏰'),E('螃蟹窩','🦀'),E('魚群','🐠')]},
+  dino:{name:'恐龍樂園',desc:'火山、恐龍蛋和大骨頭，史前世界大冒險！',spots:[E('火山','🌋'),E('大骨頭','🦴'),E('恐龍蛋','🥚'),E('棕櫚樹','🌴'),E('山洞','⛰️'),E('大蘑菇','🍄'),E('蕨類叢','🌿'),E('老樹','🌳'),E('地洞','🕳️'),E('營火','🔥')]},
+  snow:{name:'雪地冰屋',desc:'白茫茫的雪地，雪人和聖誕樹後面也有人！',spots:[E('雪人','⛄'),E('冰山','🏔️'),E('聖誕樹','🎄'),E('雪橇','🛷'),E('雪堆','❄️'),E('禮物堆','🎁'),E('營火','🔥'),E('帳篷','⛺'),E('松樹林','🌲'),E('冰屋','🏠')]},
+  candy:{name:'糖果王國',desc:'棒棒糖、蛋糕和甜甜圈組成的甜蜜王國！',spots:[E('棒棒糖','🍭'),E('甜甜圈','🍩'),E('大蛋糕','🎂'),E('冰淇淋','🍦'),E('糖果罐','🍬'),E('杯子蛋糕','🧁'),E('餅乾屋','🍪'),E('巧克力','🍫'),E('草莓派','🍰'),E('大草莓','🍓')]},
+  farm:{name:'田園農場',desc:'拖拉機、玉米田和南瓜堆，鄉下農場的躲貓貓！',spots:[E('拖拉機','🚜'),E('稻草堆','🌾'),E('玉米田','🌽'),E('紅蘿蔔田','🥕'),E('南瓜堆','🎃'),E('蘋果樹','🍎'),E('向日葵','🌻'),E('穀倉','🏠'),E('老樹','🌳'),E('花圃','🌷')]}
+ };
+ Object.assign(THEMES,NEW);
+ const keys=['castle','courtyard','mall','school','park','space','mansion','ocean','dino','snow','candy','farm'];
+
+ const K=1.5,WW_=1600*K,WH_=1000*K,L8k=L8.map(p=>[p[0]*K,p[1]*K]);
+ keys.forEach((k,ki)=>{
+  const o=defs[k],src=THEMES[k],R=rng(50+ki*7);
+  CURLAND=L8k;
+  const spots=src.spots.map((sp,i)=>({name:sp.name,x:Math.round(pts[i][0]*K+(R()-.5)*90),y:Math.round(pts[i][1]*K+(R()-.5)*90),art:shd(58)+sp.art+lab(sp.name)}));
+  const lp=L8.map(p=>p.join(',')).join(' ');
+  let bg=`<rect width="${WW_}" height="${WH_}" fill="${o.outer}"/><g transform="scale(${K})">`+o.back();
+  bg+=`<polygon points="${lp}" fill="${o.edge}" stroke="${o.edge}" stroke-width="30" stroke-linejoin="round"/><polygon points="${lp}" fill="${o.ground}"/>`;
+  for(let n=0;n<34;n++){const x=300+R()*1000,y=320+R()*520;bg+=`<ellipse cx="${x|0}" cy="${y|0}" rx="${40+R()*60}" ry="${18+R()*26}" fill="#fff" opacity=".10"/>`}
+  bg+=`<path d="M800,290V880M200,590H1400" stroke="${o.path}" stroke-width="64" fill="none"/>`;
+  bg+=o.deco()+'</g>';
+  if(o.tree){const tr=[];let tries=0;while(tr.length<200&&tries++<6000){const x=(180+R()*1240)*K,y=(320+R()*540)*K;if(!inLand(x,y)||!inLand(x-24,y+10)||!inLand(x+24,y-24))continue;if(spots.some(p=>Math.hypot(p.x-x,(p.y-y)*1.2)<110))continue;if(Math.hypot(x-800*K,y-590*K)<150||Math.abs(x-800*K)<75||Math.abs(y-590*K)<75)continue;tr.push([x,y,R()<.35?'vp':'vt'])}
+   tr.sort((a,b)=>a[1]-b[1]);bg+=tr.map(([x,y,t])=>`<use href="#${t}" x="${x|0}" y="${y|0}"/>`).join('')}
+  THEMES['m_'+k]={name:src.name,desc:src.desc+'（在超大場景裡到處走）',world:'map',vb:`0 0 ${WW_} ${WH_}`,ww:WW_,wh:WH_,land:L8k,bg,spots};
+  if(NEW[k])delete THEMES[k];else src.hid=true;
+ });
+ CURLAND=LAND;
+})();
+
+(()=>{let all='';for(const t of Object.values(THEMES)){t.bg=t.bg.replace(/<defs>[\s\S]*?<\/defs>/,m=>{all+=m.slice(6,-7);return''})}$('#gdefs').innerHTML='<defs>'+all+'</defs>'})();
+
+/* ---------- 世界設定 ---------- */
+let WW=1600,WH=1000;
+const W=1600,VW=800,FY=[250,445],SX=[150,430,760,1090,1400],STX=[600,1240],PSC=.6;let PSP=190;
+const spx=i=>SX[i%5],spf=i=>i<5?0:1;
+const STAIR={mansion:['#8d6e63','#4e342e'],castle:['#a1887f','#6d4c41'],courtyard:['#cfc3a0','#9e9275'],mall:['#f48fb1','#c2185b'],school:['#ffcc80','#e65100'],park:['#90caf9','#1565c0'],space:['#78909c','#37474f']};
+const rnd=([a,b])=>a+Math.random()*(b-a);
+const MODES={seek:{name:'我來找',em:'🔍',desc:'朋友躲起來了！用手指點一點去找，他們還會偷偷換位置喔！'},hide:{name:'我來躲',em:'🙈',desc:'你有 8 秒躲好，別被「鬼」的視線抓到，撐到時間結束！'}};
+const DIFFS=[
+ {name:'簡單',em:'🌱',n:4,time:150,hs:150,mv:[14,24],ss:150,vis:260,ptime:60,hear:.4,minir:9999,hints:3,enter:.25},
+ {name:'普通',em:'⭐',n:5,time:140,hs:170,mv:[10,18],ss:172,vis:300,ptime:75,hear:.6,minir:700,hints:2,enter:.4},
+ {name:'困難',em:'🔥',n:6,time:120,hs:185,mv:[7,13],ss:192,vis:340,ptime:90,hear:.8,minir:450,hints:1,enter:.55}];
+const DIFFTXT={seek:['找 4 位朋友・150 秒・偶爾換位置','找 5 位朋友・140 秒・會換位置','找 6 位朋友・120 秒・換得很勤'],hide:['撐 60 秒・鬼走得慢・看得近','撐 75 秒・鬼的速度普通','撐 90 秒・鬼又快又敏銳']};
+const S={animal:'cat',theme:'village',mode:'seek',diff:1};
+const ENTRY_X=130,EXIT_X=60;
+const VSP=THEMES.village.spots,HN={};VSP.forEach(p=>{if(p.house)HN[p.house]=p.name});
+const HOUSES=VSP.filter(p=>p.house).map(p=>p.house),OUT=()=>VSP.map((p,i)=>p.house?-1:i).filter(i=>i>=0),HIDX=h=>VSP.findIndex(p=>p.house===h);
+const VHf=()=>(innerHeight>innerWidth*1.05)?720:480;
+const rr=(a,b)=>a+Math.random()*(b-a);
+const poolOf=k=>k==='village'?OUT():[...Array(THEMES[k].spots.length).keys()];
+
+/* ---------- 選單 ---------- */
+function buildMenu(){
+ $('#shopBtn').textContent='🛒 商店　💰 '+TOTAL;
+ $('#userBtn').textContent='👤 '+curUser().name+' ▾';
+ $('#animals').innerHTML=Object.entries(ANIMALS).map(([k,a])=>`<div class="card ${k===S.animal?'sel':''}" data-a="${k}"><svg viewBox="-5 -15 110 125">${a.art}</svg><b>${a.name}</b></div>`).join('');
+ $('#themes').innerHTML=Object.entries(THEMES).filter(([k,t])=>!t.hid).sort((a,b)=>(b[0]==='village')-(a[0]==='village')).map(([k,t])=>`<div class="card ${k===S.theme?'sel':''}" data-t="${k}"><svg viewBox="${t.vb||'0 0 800 480'}">${t.bg}${t.world==='map'?t.spots.map(p=>`<g transform="translate(${p.x},${p.y})">${p.art}</g>`).join(''):''}</svg><b>${t.name}</b><small>${t.desc}</small></div>`).join('');
+ $('#modes').innerHTML=Object.entries(MODES).map(([k,m])=>`<div class="card ${k===S.mode?'sel':''}" data-m="${k}"><span class="em">${m.em}</span><b>${m.name}</b><small>${m.desc}</small></div>`).join('');
+ $('#diffs').innerHTML=DIFFS.map((d,i)=>`<div class="card ${i===S.diff?'sel':''}" data-d="${i}"><b>${d.em} ${d.name}</b><small>${DIFFTXT[S.mode][i]}</small></div>`).join('');
+}
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-a],[data-t],[data-m],[data-d]');
+ if(!c||!$('#menu').contains(c))return;
+ if(c.dataset.a)S.animal=c.dataset.a;
+ if(c.dataset.t)S.theme=c.dataset.t;
+ if(c.dataset.m)S.mode=c.dataset.m;
+ if(c.dataset.d)S.diff=+c.dataset.d;
+ snd([[520,.06]]);buildMenu();
+});
+
+/* ---------- 聲音 ---------- */
+let AC=null,muted=false;
+function snd(seq){
+ if(muted)return;
+ try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();let t=AC.currentTime;
+  seq.forEach(([f,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.9});
+ }catch(e){}
+}
+const SND={found:[[660,.1],[880,.1],[1175,.2]],empty:[[220,.14,'triangle']],click:[[500,.05]],win:[[523,.12],[659,.12],[784,.12],[1047,.35]],lose:[[330,.2],[262,.2],[196,.4]],move:[[300,.07],[400,.07]],hint:[[784,.12,'triangle'],[988,.12,'triangle'],[784,.12,'triangle'],[1175,.25,'triangle']]};
+
+/* ---------- 工具 ---------- */
+let G=null,TM=[];
+let QSEEN=[],TOTAL=0,INV={own:{},cnt:{},hat:''},USERS=[],CUR='';
+const AVS={cat:'🐱',rabbit:'🐰',panda:'🐼',shiba:'🐶',pig:'🐷',penguin:'🐧'};
+const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const saveUsers=()=>{lsS('hs_users',JSON.stringify(USERS));lsS('hs_cur',CUR)};
+const saveInv=()=>lsS('hs_inv_'+CUR,JSON.stringify(INV));
+const saveTotal=()=>lsS('hs_total_'+CUR,String(TOTAL));
+const curUser=()=>USERS.find(u=>u.id===CUR)||USERS[0];
+function loadCur(){try{QSEEN=JSON.parse(lsG('hs_q_'+CUR)||'[]')}catch(e){QSEEN=[]}TOTAL=+lsG('hs_total_'+CUR)||0;INV={own:{},cnt:{},hat:''};try{INV=Object.assign(INV,JSON.parse(lsG('hs_inv_'+CUR)||'{}'))}catch(e){}}
+(function(){
+ try{USERS=JSON.parse(lsG('hs_users')||'[]')}catch(e){USERS=[]}
+ CUR=lsG('hs_cur')||'';
+ if(!USERS.length){USERS=[{id:'u1',name:'Ariel',a:'cat'}];CUR='u1';const t=lsG('hs_total'),iv=lsG('hs_inv');if(t!=null)lsS('hs_total_u1',t);if(iv!=null)lsS('hs_inv_u1',iv);saveUsers()}
+ USERS.forEach(u=>{if(u.name==='小朋友 1')u.name='Ariel'});saveUsers();
+ if(!USERS.find(u=>u.id===CUR))CUR=USERS[0].id;
+ loadCur();
+})();
+const SHOP=[
+ {id:'hat1',cat:'外觀',e:'👑',n:'小皇冠',d:'戴在頭上，超威風',p:300,hat:'👑'},
+ {id:'hat2',cat:'外觀',e:'🎩',n:'魔術帽',d:'變！變！變！',p:250,hat:'🎩'},
+ {id:'hat3',cat:'外觀',e:'🎀',n:'蝴蝶結',d:'可愛加分',p:150,hat:'🎀'},
+ {id:'hat4',cat:'外觀',e:'🕶️',n:'酷酷墨鏡',d:'戴在眼睛上，帥氣登場',p:200,hat:'🕶️'},
+ {id:'hat5',cat:'外觀',e:'🌸',n:'小花朵',d:'春天的味道',p:120,hat:'🌸'},
+ {id:'shoes',cat:'裝備',e:'👟',n:'飛毛腿鞋',d:'永久：走路快 20%',p:500},
+ {id:'lens',cat:'裝備',e:'🔍',n:'快手放大鏡',d:'永久：搜尋速度變快',p:400},
+ {id:'magnet',cat:'裝備',e:'🧲',n:'寶藏磁鐵',d:'永久：挖到寶藏的金幣多 50%',p:600},
+ {id:'ticket',cat:'消耗品',e:'👂',n:'偷聽券',d:'開局多 1 次偷聽（一局最多用 2 張）',p:80,max:9},
+ {id:'glass',cat:'消耗品',e:'⏳',n:'加時沙漏',d:'開局時間多 20 秒',p:100,max:9},
+ {id:'radar',cat:'消耗品',e:'🧭',n:'寶藏雷達',d:'整局都會用 ✨ 標出寶藏的位置',p:150,max:9},
+ {id:'clover',cat:'消耗品',e:'🍀',n:'幸運符',d:'整局命運翻牌不會翻到壞牌',p:120,max:9}
+];
+function renderShop(){
+ const row=i=>{
+  let btn='',info='';
+  if(i.cat==='消耗品'){const n=INV.cnt[i.id]||0;info=`持有 ${n}`;btn=`<button class="sbtn" data-buy="${i.id}" ${TOTAL<i.p||n>=i.max?'disabled':''}>💰${i.p}</button>`}
+  else if(!INV.own[i.id])btn=`<button class="sbtn" data-buy="${i.id}" ${TOTAL<i.p?'disabled':''}>💰${i.p}</button>`;
+  else if(i.hat)btn=`<button class="sbtn alt" data-wear="${i.id}">${INV.hat===i.hat?'卸下':'戴上'}</button>`;
+  else{btn='<button class="sbtn" disabled>已擁有</button>'}
+  return `<div class="srow"><div class="sem">${i.e}</div><div class="si"><b>${i.n}</b>${info?` <span style="color:#a86a00;font-size:13px">（${info}）</span>`:''}<small>${i.d}</small></div>${btn}</div>`;
+ };
+ $('#shop').innerHTML=`<div class="box"><h2>🛒 神祕商店</h2><div class="coin">💰 ${TOTAL}</div>${['外觀','裝備','消耗品'].map(c=>`<h3>${c}${c==='消耗品'?'（開局自動帶上）':''}</h3>${SHOP.filter(i=>i.cat===c).map(row).join('')}`).join('')}<div style="text-align:center;margin-top:12px"><button class="btn" id="shopx">關閉</button></div></div>`;
+}
+function openShop(){renderShop();$('#shop').hidden=false}
+$('#shop').addEventListener('click',e=>{
+ if(e.target.closest('#shopx')||e.target===$('#shop')){$('#shop').hidden=true;buildMenu();return}
+ const b=e.target.closest('[data-buy]'),w=e.target.closest('[data-wear]');
+ if(b){const i=SHOP.find(x=>x.id===b.dataset.buy);if(TOTAL<i.p)return;TOTAL-=i.p;saveTotal();
+  if(i.cat==='消耗品')INV.cnt[i.id]=(INV.cnt[i.id]||0)+1;else{INV.own[i.id]=1;if(i.hat)INV.hat=i.hat}
+  saveInv();snd(SND.found);renderShop()}
+ if(w){const i=SHOP.find(x=>x.id===w.dataset.wear);INV.hat=INV.hat===i.hat?'':i.hat;saveInv();snd(SND.click);renderShop()}
+});
+$('#shopBtn').addEventListener('click',openShop);
+let newAv='cat',renId='',curU=null;
+function renderProf(){
+ $('#prof').innerHTML=`<div class="box"><h2>👤 選擇玩家</h2>${USERS.map(u=>{const c=u.id===CUR?TOTAL:(+lsG('hs_total_'+u.id)||0);return `<div class="srow"><div class="sem">${AVS[u.a]||'🐱'}</div><div class="si">${u.id===renId?`<input id="renIn" maxlength="8" value="${u.name.replace(/"/g,'')}" style="font-size:17px;padding:6px 8px;margin:0">`:`<b>${u.name.replace(/</g,'&lt;')}</b>`}${u.id===CUR?' <span style="color:#e91e63;font-size:13px">（目前）</span>':''}<small>💰 ${c}</small></div>${u.id===renId?`<button class="sbtn" data-rensave="${u.id}">存</button>`:`<button class="sbtn alt" style="padding:9px 11px" data-ren="${u.id}">✏️</button>`}${u.id===CUR?'':`<button class="sbtn alt" data-sel="${u.id}">選他</button>`}${USERS.length>1?`<button class="sbtn" style="background:#e57373;box-shadow:0 3px 0 #b84a4a;padding:9px 11px" data-del="${u.id}">🗑</button>`:''}</div>`}).join('')}
+ <h3 style="margin:14px 0 2px;font-size:16px;color:#6d5f7d">新增玩家</h3><input id="newName" maxlength="8" placeholder="輸入名字">
+ <div class="avs">${Object.keys(AVS).map(k=>`<button class="av ${k===newAv?'on':''}" data-av="${k}">${AVS[k]}</button>`).join('')}</div>
+ <div style="text-align:center"><button class="btn" id="addUser">＋ 新增</button> <button class="btn alt" id="profx">關閉</button></div></div>`;
+}
+function applyUser(){const u=curUser();if(u&&ANIMALS[u.a])S.animal=u.a;buildMenu()}
+function openProf(){renderProf();$('#prof').hidden=false}
+$('#prof').addEventListener('click',e=>{
+ const ren=e.target.closest('[data-ren]'),rs=e.target.closest('[data-rensave]');
+ if(ren){renId=ren.dataset.ren;renderProf();const i=$('#renIn');if(i)i.focus();return}
+ if(rs){const n=$('#renIn').value.trim();if(n){curU=USERS.find(u=>u.id===rs.dataset.rensave);if(curU)curU.name=n;saveUsers()}renId='';renderProf();buildMenu();return}
+ const sel=e.target.closest('[data-sel]'),del=e.target.closest('[data-del]'),av=e.target.closest('[data-av]');
+ if(e.target.closest('#profx')||e.target===$('#prof')){$('#prof').hidden=true;applyUser();return}
+ if(sel){CUR=sel.dataset.sel;saveUsers();loadCur();updScore();snd(SND.click);applyUser();renderProf();return}
+ if(av){newAv=av.dataset.av;const v=$('#newName').value;renderProf();$('#newName').value=v;return}
+ if(del){const id=del.dataset.del;if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='確定刪除？';return}
+  USERS=USERS.filter(u=>u.id!==id);['hs_total_','hs_inv_'].forEach(k=>{try{localStorage.removeItem(k+id)}catch(_){}});
+  if(CUR===id){CUR=USERS[0].id;loadCur();updScore()}saveUsers();renderProf();return}
+ if(e.target.closest('#addUser')){const n=$('#newName').value.trim();if(!n){$('#newName').focus();return}
+  const id='u'+Date.now().toString(36);USERS.push({id,name:n,a:newAv});CUR=id;saveUsers();loadCur();updScore();applyUser();renderProf();snd(SND.found)}
+});
+$('#userBtn').addEventListener('click',openProf);
+
+
+function updScore(){const e=$('#score');if(e)e.textContent='💰 '+TOTAL}
+function addScore(n,quiet){
+ const d=Math.max(-TOTAL,n);TOTAL+=d;if(G)G.sc+=d;updScore();saveTotal();
+ if(!quiet&&G&&G.P)bubble(G.P.x,EY(G.P)-100,(n>0?'+':'')+n+' 💰',1300);
+}
+const K={l:0,r:0,u:0,d:0};
+const later=(f,ms)=>{const id=setTimeout(f,ms);TM.push(id);return id};
+function stopAll(){TM.forEach(clearTimeout);TM=[];if(G){G.run=false;G.dead=true;cancelAnimationFrame(G.raf)}K.l=K.r=K.u=K.d=0}
+const spotEl=i=>document.querySelector(`.spot[data-i="${i}"]`);
+const msg=t=>{$('#msg').textContent=t};
+function bubble(x,y,t,ms=1400){
+ const w=t.length*17+26,cx=Math.max(w/2+4,Math.min((G&&G.world==='map'?WW:W)-w/2-4,x));
+ const g=document.createElementNS(NS,'g');g.style.transform=`translate(${cx}px,${y}px)`;g.setAttribute('class','bub');
+ g.innerHTML=`<g class="bubin"><rect x="${-w/2}" y="-30" width="${w}" height="30" rx="14" fill="#fff" stroke="#444" stroke-width="2.5"/><path d="M${x-cx-7},-1.2L${x-cx},9L${x-cx+7},-1.2Z" fill="#fff"/><text y="-9" text-anchor="middle" font-size="17" font-weight="700" fill="#333">${t}</text></g>`;
+ $('#fl').appendChild(g);later(()=>g.remove(),ms);
+}
+const EY=e=>G&&G.world==='map'?e.y:FY[e.f];
+const say=(e,t,ms)=>(e.where&&e.where!==G.cur)?0:bubble(e.x,EY(e)-88,t,ms);
+function sparkle(x,y,list=['✨','⭐'],n=6){
+ for(let k=0;k<n;k++){
+  const t=document.createElementNS(NS,'text');t.setAttribute('class','sp');t.textContent=rand(list);
+  t.style.cssText=`--x:${x+(Math.random()*80-40)}px;--y:${y+(Math.random()*40-20)}px;--dx:${Math.random()*60-30}px;animation-delay:${Math.random()*.25}s`;
+  $('#fl').appendChild(t);later(()=>t.remove(),1500);
+ }
+}
+function mark(i,txt,c){spotEl(i).querySelector('.bdg').innerHTML=`<g transform="translate(36,-88)"><circle r="12" fill="${c}" stroke="#fff" stroke-width="2"/><text y="5" text-anchor="middle" font-size="14" fill="#fff" font-weight="700">${txt}</text></g>`}
+function unmark(i){spotEl(i).querySelector('.bdg').innerHTML=''}
+function countUp(text,n,ms,cb){
+ const ov=$('#cd');ov.hidden=false;let k=1;
+ const step=()=>{if(k>n){ov.hidden=true;cb();return}
+  ov.innerHTML=`<div class="cdbox"><div class="cdmsg">${text}</div><div class="cdnum">${k}</div></div>`;snd([[360+k*40,.08]]);k++;later(step,ms)};
+ step();
+}
+
+/* ---------- 場景 ---------- */
+const stairArt=(x,c)=>{let p=`${x-60},445`;const n=8,dh=195/n,dw=120/n;
+ for(let k=0;k<n;k++)p+=` ${x-60+k*dw},${445-(k+1)*dh} ${x-60+(k+1)*dw},${445-(k+1)*dh}`;
+ p+=` ${x+60},445`;
+ return `<polygon points="${p}" fill="${c[0]}" stroke="${c[1]}" stroke-width="3" stroke-linejoin="round"/><path d="M${x-60},${445-dh-46}L${x+60},204M${x-60},${445-dh}V${445-dh-46}M${x+60},250V204" stroke="${c[1]}" stroke-width="5" stroke-linecap="round"/><text x="${x}" y="468" font-size="13" text-anchor="middle" fill="#fff" font-weight="700" opacity=".0">.</text>`};
+const DOORART='<g class="door" transform="translate(60,445)"><rect class="hit" x="-34" y="-104" width="68" height="112" fill="transparent"/><rect x="-24" y="-80" width="48" height="80" rx="9" fill="#8d5524" stroke="#fff" stroke-width="3"/><rect x="-17" y="-72" width="34" height="30" rx="5" fill="#a9703a"/><circle cx="13" cy="-34" r="4" fill="#ffd54f"/><text y="-88" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" stroke="#3b2f4a" stroke-width="4" paint-order="stroke">🚪 出口</text></g>';
+const PBAR='<g id="pbar" style="display:none"><rect x="-26" y="-9" width="52" height="10" rx="5" fill="#fff" stroke="#444" stroke-width="2"/><rect id="pfill" x="-23" y="-6" width="0" height="4" rx="2" fill="#43a047"/></g>';
+function buildScene(){
+ const th=THEMES[G.cur];
+ $('#stage').innerHTML=th.bg+`<g transform="translate(799,0)">${th.bg}</g>`+STX.map(x=>`<g class="stairs" data-x="${x}">${stairArt(x,STAIR[G.cur])}</g>`).join('')+(G.vil?DOORART:'')+
+ '<g id="ol">'+th.spots.map((sp,i)=>`<g class="spot" data-i="${i}" style="transform:translate(${spx(i)}px,${FY[spf(i)]}px)"><g class="obj">${sp.art}</g><g class="bdg"></g></g>`).join('')+'</g><g id="ents"></g><g id="fl">'+PBAR+'</g>';
+}
+function buildMini(){
+ $('#mini').setAttribute('viewBox','0 0 320 70');
+ let s='';
+ [26,62].forEach(y=>s+=`<rect x="4" y="${y}" width="312" height="5" rx="2" fill="#9e8f7a"/>`);
+ STX.forEach(x=>s+=`<path d="M${x*.2-6},62L${x*.2+6},31" stroke="#c97a2c" stroke-width="4"/>`);
+ for(let i=0;i<10;i++)s+=`<rect x="${spx(i)*.2-4}" y="${(spf(i)?62:26)-9}" width="8" height="9" rx="2" fill="#b39ddb"/>`;
+ s+='<circle id="mS" r="5.5" fill="#e53935" stroke="#fff" stroke-width="1.5" display="none"/><circle id="mP" r="5.5" fill="#1e88e5" stroke="#fff" stroke-width="1.5"/><text x="8" y="14" font-size="10" fill="#6d5f7d" font-weight="700">樓上</text><text x="8" y="50" font-size="10" fill="#6d5f7d" font-weight="700">樓下</text>';
+ $('#mini').innerHTML=s;
+}
+function newEnt(t,mk,x,f){return {t,mk,x,f,dir:1,g:null,fl:null,walk:false,vis:true,route:[],wait:0}}
+function mountEnt(e){
+ const c=e.mk(G.world),g=document.createElementNS(NS,'g');g.setAttribute('class','ent');
+ g.innerHTML=`${c.pre||''}<g class="fl">${c.extra||''}<g class="bob">${animalG(e.t,PSC)}</g></g>${c.tag||''}`;
+ $('#ents').appendChild(g);e.g=g;e.fl=g.querySelector('.fl');
+}
+const TAG_ME='<polygon points="-8,-82 8,-82 0,-70" fill="#1e88e5" stroke="#fff" stroke-width="2"/>';
+const TAG_GHOST='<g transform="translate(0,-78)"><circle r="11" fill="#e53935" stroke="#fff" stroke-width="2"/><text y="5" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">鬼</text></g>';
+function drawEnt(e,hide){
+ if(!e.g)return;
+ const map=G.world==='map';
+ e.g.style.transform=`translate(${e.x.toFixed(1)}px,${((map?e.y:FY[e.f])+4).toFixed(1)}px)`;
+ if(map){
+  e.fl.style.transform=`scaleX(${e.fx<0?-1:1})`;
+  const c=e.g.querySelector('.cone');if(c)c.style.transform=`rotate(${Math.atan2(e.fy,e.fx).toFixed(3)}rad)`;
+ }else e.fl.style.transform=`scaleX(${e.dir})`;
+ e.g.classList.toggle('walk',!!e.walk);
+ e.g.style.display=(hide||!e.vis||e.state==='found')?'none':'';
+}
+
+/* ---------- 開始 ---------- */
+const mkP=seek=>w=>({tag:TAG_ME+(INV.hat?(INV.hat==='🕶️'?`<text y="-22" font-size="30" text-anchor="middle">🕶️</text>`:`<text y="-42" font-size="26" text-anchor="middle">${INV.hat}</text>`):''),pre:(w==='map'&&seek)?coneM(300,'rgba(255,255,255,.2)'):''});
+const mkH=()=>({});
+const mkS=d=>w=>w==='map'?{tag:TAG_GHOST,pre:coneM(d.vis)}:{extra:`<polygon class="cone" points="10,-40 ${d.vis},-4 ${d.vis},-78"/>`,tag:TAG_GHOST};
+function getPl(k){return G.pl[k]||(G.pl[k]={occ:{},res:{},chk:{},tre:{}})}
+function initTre(){
+ const keys=G.vil?['village',...HOUSES]:[G.cur];
+ keys.forEach(k=>{const pl=getPl(k),pool=shuffle(poolOf(k).filter(i=>!pl.occ[i]));
+  const n=k==='village'?4:(G.vil?(Math.random()<.65?1:0):5);
+  for(let j=0;j<n&&j<pool.length;j++)pl.tre[pool[j]]={v:rand([50,80,120,200])};});
+}
+function putH(H){H.vis=false;H.walk=false;if(G.world==='map'){const p=THEMES[G.cur].spots[H.spot];H.x=p.x;H.y=p.y+18;H.fx=1;H.fy=0}else{H.x=spx(H.spot);H.f=spf(H.spot)}}
+function addHits(){
+ document.querySelectorAll('#stage .spot').forEach(sp=>{
+  const r=document.createElementNS(NS,'rect');r.setAttribute('class','hit');r.setAttribute('fill','transparent');
+  if(G.world==='map'){let b;try{b=sp.querySelector('.obj').getBBox()}catch(e){return}
+   const w=Math.min(b.width+8,230),h=Math.min(b.height+8,230);r.setAttribute('x',b.x+b.width/2-w/2);r.setAttribute('y',b.y+b.height-h+4);r.setAttribute('width',w);r.setAttribute('height',h)}
+  else{r.setAttribute('x',-48);r.setAttribute('y',-104);r.setAttribute('width',96);r.setAttribute('height',112)}
+  sp.insertBefore(r,sp.firstChild);
+ });
+}
+function buildPlace(){
+ const th=THEMES[G.cur],P=G.P;
+ CURLAND=th.land||LAND;WW=th.ww||1600;WH=th.wh||1000;
+ [G.P,G.S,...(G.all||[])].forEach(e=>{if(e){e.g=null;e.fl=null}});
+ if(G.world==='map'){
+  $('#stage').innerHTML=th.bg+'<g id="ents">'+th.spots.map((sp,i)=>`<g class="spot" data-i="${i}" style="transform:translate(${sp.x}px,${sp.y}px)"><g class="obj">${sp.art}</g><g class="bdg"></g></g>`).join('')+'</g><g id="fl">'+PBAR+'</g>';
+  buildMiniM();
+  G.spotItems=th.spots.map((p,i)=>({el:spotEl(i),y:p.y,k:'s'+i}));
+  G.cam=[Math.max(0,Math.min(WW-VW,P.x-VW/2)),Math.max(0,Math.min(WH-VHf(),P.y-VHf()/2))];
+ }else{
+  buildScene();buildMini();
+  G.cam=Math.max(0,Math.min(W-VW,P.x-VW/2));
+ }
+ addHits();
+ mountEnt(P);
+ if(G.mode==='seek')G.hiders.forEach(mountEnt);else if(G.S.where===G.cur)mountEnt(G.S);
+ for(const i in G.chk)mark(i,G.mode==='seek'?'✕':'✔',G.mode==='seek'?'#e53935':'#43a047');
+ if(G.radar)for(const i in G.tre)mark(i,'✨','#f9a825');
+ G.ord='';G.near=-1;
+ $('#loc').textContent='📍 '+th.name;
+}
+function reshuffle(){
+ const map=G.world==='map';
+ G.hiders.forEach(H=>{
+  if(H.state==='found')return;
+  if(Math.random()<.5){
+   const free=poolOf(G.cur).filter(i=>!G.occ[i]);
+   if(free.length){G.occ[H.spot]=null;H.spot=rand(free);G.occ[H.spot]=H}
+  }
+  H.state='hidden';H.cool=rnd(G.d.mv)+4;H.rt=2;putH(H);
+ });
+}
+function goPlace(key){
+ const P=G.P;
+ if(G.hiders)G.hiders.forEach(H=>{if(H.state==='move'||H.state==='flee')(G.world==='map'?settleM:settle)(H)});
+ P.busy=null;P.dest=null;P.pend=null;P.route=[];P.wait=0;P.walk=false;G.heard=null;
+ G.pl[G.cur]={occ:G.occ,res:G.res,chk:G.chk,tre:G.tre};
+ G.cur=key;G.world=THEMES[key].world==='map'?'map':'side';
+ const pl=getPl(key);G.occ=pl.occ;G.res=pl.res;G.chk=pl.chk;G.tre=pl.tre;
+ if(G.mode==='seek'){G.hiders=G.all.filter(h=>h.where===key);reshuffle()}
+ buildPlace();
+}
+function startGame(){
+ stopAll();
+ const d=Object.assign({},DIFFS[S.diff]),others=Object.keys(ANIMALS).filter(k=>k!==S.animal),seek=S.mode==='seek',vil=S.theme==='village',isMap=THEMES[S.theme].world==='map';
+ const tm=vil?(seek?Math.round(d.time*2):Math.round(d.ptime*1.3)):isMap?(seek?Math.round(d.time*1.8):Math.round(d.ptime*1.15)):(seek?d.time:d.ptime);
+ const th0=THEMES[S.theme],cx0=th0.ww?th0.ww/2:800,cy0=th0.wh?th0.wh*.56:560;
+ const used=[];
+ PSP=INV.own.shoes?228:190;
+ let tk=0;if(seek){tk=Math.min(2,INV.cnt.ticket||0);if(tk){INV.cnt.ticket-=tk;d.hints+=tk;used.push('偷聽券×'+tk)}}
+ if(!seek&&INV.own.cloak)d.vis=Math.round(d.vis*.75);
+ let gl=0;if((INV.cnt.glass||0)>0){INV.cnt.glass--;gl=seek?20:-15;used.push('加時沙漏')}
+ let rd=0;if((INV.cnt.radar||0)>0){INV.cnt.radar--;rd=1;used.push('寶藏雷達')}
+ let lk=0;if((INV.cnt.clover||0)>0){INV.cnt.clover--;lk=1;used.push('幸運符')}
+ let sh=0;if(!seek&&(INV.cnt.shield||0)>0){INV.cnt.shield--;sh=1;used.push('護身符')}
+ saveInv();
+ G={vil,cur:S.theme,world:isMap?'map':'side',mode:S.mode,d,run:false,dead:false,ended:false,phase:'count',t:0,left:tm,total:tm,occ:{},res:{},chk:{},pl:{},hints:d.hints,heard:null,lock:0,spotted:0,cam:0,mk:0,near:-1,nf:0,last:performance.now(),ui:{},ord:'',sc:0,pause:false,qused:[],shield:sh,radar:rd,lucky:lk};
+ G.left+=gl;G.total+=gl;
+ $('#menu').hidden=true;$('#game').hidden=false;$('#ov').hidden=true;$('#cd').hidden=true;
+ window.scrollTo(0,0);
+ G.P=newEnt(S.animal,mkP(seek),isMap?cx0:290,isMap?0:1);
+ Object.assign(G.P,{hidden:false,spot:null,busy:null,pend:null,dest:null,fx:1,fy:0});if(isMap)G.P.y=cy0;
+ updScore();$('#status').innerHTML='<span>⏱</span><div id="bar"><i></i></div><span id="tm">'+G.total+'</span>';
+ if(seek){
+  G.all=shuffle(others).slice(0,d.n).map((t,k)=>{const H=newEnt(t,mkH,0,0);Object.assign(H,{state:'hidden',vis:false,cool:rnd(d.mv)+(isMap?6:0),rt:2,id:k,fx:1,fy:0});return H});
+  if(vil){
+   const nOut=Math.ceil(d.n*.5),cnt={};
+   G.all.forEach((H,k)=>{if(k<nOut)H.where='village';else{let h;do{h=rand(HOUSES)}while((cnt[h]||0)>=2);cnt[h]=(cnt[h]||0)+1;H.where=h}});
+  }else G.all.forEach(H=>H.where=S.theme);
+  const by={};G.all.forEach(H=>(by[H.where]=by[H.where]||[]).push(H));
+  for(const key in by){const pl=getPl(key),pool=shuffle(poolOf(key));by[key].forEach((H,k)=>{H.spot=pool[k];pl.occ[H.spot]=H})}
+  initTre();const pl=getPl(G.cur);G.occ=pl.occ;G.res=pl.res;G.chk=pl.chk;G.tre=pl.tre;
+  G.hiders=G.all.filter(h=>h.where===G.cur);G.hiders.forEach(putH);
+  $('#friends').hidden=false;
+  $('#friends').innerHTML=G.all.map(h=>`<div class="slot gray" id="slot${h.id}"><svg viewBox="-5 -15 110 125">${ANIMALS[h.t].art}</svg><small>${ANIMALS[h.t].name}</small></div>`).join('');
+  $('#hint').hidden=false;updHint();
+  msg('朋友們快躲起來！');
+  buildPlace();
+  countUp(`${ANIMALS[S.animal].name}閉上眼睛數到 10…`,10,420,()=>{G.run=true;G.phase='play';msg(vil?'朋友躲在村子裡，也躲進房子裡！搜尋時可能挖到 💎 寶藏、翻到命運牌或腦筋急轉彎！用搖桿走到東西旁按「搜尋」，走到房子門口按「進去」～':'走到東西旁邊按「搜尋」！小心，朋友會趁你不注意偷偷換位置！')});
+ }else{
+  initTre();const pl=getPl(G.cur);G.occ=pl.occ;G.res=pl.res;G.chk=pl.chk;G.tre=pl.tre;
+  const sk=rand(others);
+  G.S=newEnt(sk,mkS(d),isMap?cx0+20:800,1);
+  Object.assign(G.S,{where:G.cur,state:'count',dir:-1,route:[],ct:0,fx:-1,fy:0,eta:0,knows:null,itimer:0});if(isMap)G.S.y=cy0+60;
+  G.cnt=0;G.cn=0;
+  $('#friends').hidden=true;$('#hint').hidden=true;
+  G.run=true;
+  buildPlace();
+  msg(`${ANIMALS[sk].name}在數數！快跑到東西旁邊按「躲進去」${vil?'，房子裡也能躲':''}！`);
+ }
+ if(used.length)later(()=>{if(G&&G.P)bubble(G.P.x,EY(G.P)-100,'🎒 帶了：'+used.join('、'),2600)},900);
+ G.raf=requestAnimationFrame(loop);
+}
+function updHint(){$('#hint').textContent='👂 偷聽 '+G.hints}
+
+/* ---------- 迴圈 ---------- */
+function loop(ts){
+ if(!G||G.dead)return;
+ const dt=Math.min(.05,(ts-G.last)/1000);G.last=ts;
+ if(G.run)update(dt);
+ render(dt);
+ G.raf=requestAnimationFrame(loop);
+}
+function sees(a,b,R){return a.f===b.f&&(Math.abs(b.x-a.x)<60||(Math.sign(b.x-a.x)===a.dir&&Math.abs(b.x-a.x)<R))}
+function planRoute(e,t){
+ e.route=[];const tf=spf(t);
+ if(e.f!==tf){const sx=STX.reduce((a,b)=>Math.abs(b-e.x)<Math.abs(a-e.x)?b:a);e.route.push({x:sx,stair:true,f2:tf})}
+ e.route.push({x:spx(t)});
+}
+function planStairs(e,f){const sx=STX.reduce((a,b)=>Math.abs(b-e.x)<Math.abs(a-e.x)?b:a);e.route=[{x:sx,stair:true,f2:f}]}
+function follow(e,dt,sp){
+ if(e.wait>0){e.wait-=dt;return false}
+ const r=e.route[0];if(!r)return true;
+ const dx=r.x-e.x;
+ if(Math.abs(dx)>2){e.dir=dx>0?1:-1;e.x+=e.dir*Math.min(sp*dt,Math.abs(dx));e.walk=true;return false}
+ if(r.stair){e.f=r.f2;e.wait=.35}
+ e.route.shift();return !e.route.length;
+}
+function walkTo(P,dt){
+ const d=P.dest,dx=d.x-P.x,dy=d.y-P.y,dd=Math.hypot(dx,dy);
+ if(dd<3){P.dest=null;return true}
+ const st=Math.min(PSP*dt,dd);P.fx=dx/dd;P.fy=dy/dd;
+ const nx=P.x+P.fx*st,ny=P.y+P.fy*st;
+ if(inLand(nx,ny)){P.x=nx;P.y=ny}else{P.dest=null;P.pend=null;return false}
+ P.walk=true;return dd-st<3;
+}
+function planX(e,x,f){
+ e.route=[];
+ if(e.f!==f){const sx=STX.reduce((a,b)=>Math.abs(b-e.x)<Math.abs(a-e.x)?b:a);e.route.push({x:sx,stair:true,f2:f})}
+ e.route.push({x});
+}
+function runPend(){const P=G.P,p=P.pend;P.pend=null;P.dest=null;if(!p)return;if(p.k==='spot')act(p.i);else if(p.k==='door')exitHouse()}
+function hideCount(dt){
+ const S_=G.S,here=S_.where===G.cur;
+ G.cnt+=dt;const n=Math.floor(G.cnt/.8)+1;
+ if(n!==G.cn&&n<=10){G.cn=n;if(here)say(S_,n+'…',700);snd([[300+n*30,.06]])}
+ if(here&&S_.g){const c=S_.g.querySelector('.cone');if(c)c.style.display='none'}
+ if(G.cnt>=8.4){G.phase='play';S_.dir=1;S_.state='search';if(here)say(S_,'我來找囉！',1400);msg('鬼出動了！躲好不要被看到，撐到時間結束就贏了！');snd([[600,.1],[800,.1]])}
+}
+function seekerVisit(S_,house){
+ S_.where=house;S_.itimer=rr(4,7);S_.pursue=false;S_.state='search';S_.route=[];
+ if(S_.g){S_.g.remove();S_.g=null}
+ const i=HIDX(house);G.chk[i]=G.t;mark(i,'✔','#43a047');snd([[300,.06],[240,.08]]);
+}
+function seekerEnters(){
+ const S_=G.S;S_.where=G.cur;S_.x=ENTRY_X-30;S_.f=1;S_.dir=1;S_.state='search';S_.route=[];S_.wait=0;S_.knows=null;
+ mountEnt(S_);say(S_,'我進來找囉！',1200);msg('🚪 鬼進來了！快躲好，或從出口溜走！');snd([[500,.1],[400,.1],[300,.14]]);
+}
+function awayTick(dt){
+ const S_=G.S,d=G.d;
+ if(S_.where!=='village'&&S_.where!==G.cur){
+  S_.itimer-=dt;
+  if(S_.itimer<=0){
+   const p=VSP[HIDX(S_.where)];S_.where='village';S_.x=p.x;S_.y=p.y+48;S_.fx=0;S_.fy=1;S_.route=[];S_.knows=null;S_.eta=rr(5,9);
+   S_.state=S_.pursue?'chase':'search';G.lastSeen=G.t;S_.pursue=false;
+   if(G.cur==='village'){mountEnt(S_);say(S_,'出來囉！',900)}
+  }
+  return;
+ }
+ if(S_.where==='village'&&G.cur!=='village'){
+  S_.eta-=dt;
+  if(S_.eta<=0){if(S_.knows===G.cur||Math.random()<d.enter)seekerEnters();else{S_.eta=rr(5,9);S_.knows=null}}
+ }
+}
+function enterHouse(i){
+ const p=VSP[i],h=p.house,P=G.P,S_=G.mode==='hide'?G.S:null;
+ if(S_&&S_.where==='village'){
+  const dd=Math.hypot(S_.x-P.x,S_.y-P.y);
+  if(G.phase==='play'&&(S_.state==='chase'||sees2(S_,P,G.d.vis*1.25))){S_.knows=h;S_.eta=.9+Math.min(dd,700)/G.d.ss}
+  else{S_.knows=null;S_.eta=rr(6,11)}
+ }
+ snd(SND.move);
+ const n=G.mode==='seek'?G.all.filter(x=>x.where===h&&x.state!=='found').length:0;
+ P.x=ENTRY_X;P.f=1;P.dir=1;
+ goPlace(h);
+ if(G.mode==='seek')msg(S.diff===0?(n>0?`走進「${p.name}」！好像有 ${n} 位朋友的氣息…`:`走進「${p.name}」，好像沒人在這裡…`):S.diff===1?(n>0?`走進「${p.name}」…好像有動靜！`:`走進「${p.name}」…靜悄悄的。`):`走進「${p.name}」了，仔細找找！`);
+ else msg(`你躲進「${p.name}」裡面了！快找地方躲，鬼可能會跟進來。`);
+}
+function exitHouse(){
+ const h=G.cur,P=G.P;if(!G.vil||h==='village')return;
+ const p=VSP[HIDX(h)],S_=G.mode==='hide'?G.S:null;
+ if(S_&&S_.where===h){const pur=S_.state==='chase';S_.itimer=pur?1.1:rr(3,6);S_.pursue=pur;S_.where=h}
+ P.x=p.x;P.y=p.y+48;P.fx=0;P.fy=1;
+ snd(SND.move);
+ goPlace('village');
+ if(S_&&S_.where==='village'){
+  if(Math.hypot(S_.x-p.x,S_.y-p.y)<380){const c=OUT().filter(i=>Math.hypot(VSP[i].x-p.x,VSP[i].y-p.y)>520),q=VSP[rand(c.length?c:OUT())];S_.x=q.x;S_.y=q.y+30}
+  S_.state='search';S_.route=[];
+ }
+ msg(G.mode==='seek'?'回到神祕村！':'回到神祕村了，小心鬼！');
+}
+function update(dt){
+ if(G.pause)return;
+ const P=G.P,d=G.d;
+ G.t+=dt;if(G.lock>0)G.lock-=dt;
+ P.walk=false;
+ if(P.busy){P.busy.t+=dt;if(P.busy.t>=P.busy.dur){const b=P.busy;P.busy=null;b.done()}}
+ else if(!P.hidden){
+  if(G.world==='map'){
+   let mx=K.r-K.l+JOY.x,my=K.d-K.u+JOY.y;
+   if(mx||my){
+    P.dest=null;P.pend=null;
+    const L=Math.hypot(mx,my);P.fx=mx/L;P.fy=my/L;if(L>1){mx/=L;my/=L}
+    const nx=P.x+mx*PSP*dt,ny=P.y+my*PSP*dt;
+    if(inLand(nx,ny)){P.x=nx;P.y=ny}else if(inLand(nx,P.y))P.x=nx;else if(inLand(P.x,ny))P.y=ny;
+    P.walk=true;
+   }else if(P.dest){if(walkTo(P,dt)&&P.pend)runPend()}
+  }else{
+   const m=Math.max(-1,Math.min(1,K.r-K.l+JOY.x));
+   if(JOY.y<-.6)stairs(-1);else if(JOY.y>.6)stairs(1);
+   if(m){P.route=[];P.pend=null;P.dir=m>0?1:-1;P.x=Math.max(30,Math.min(W-30,P.x+m*PSP*dt));P.walk=true}
+   else if(P.route.length){if(follow(P,dt,PSP)&&P.pend)runPend()}
+   else if(P.pend)runPend();
+  }
+ }
+ if(G.mode==='seek'){G.world==='map'?updSeekM(dt):updSeek(dt)}
+ else if(G.phase==='count')hideCount(dt);
+ else if(G.S.where===G.cur){G.world==='map'?updHideM(dt):updHide(dt)}
+ else awayTick(dt);
+ if(!G.run)return;
+ if(G.phase==='play'){G.left-=dt;if(G.left<=0){G.mode==='seek'?endSeek(false):endHide(true)}}
+ G.mk-=dt;
+ if(G.mk<=0){G.mk=1;for(const i in G.chk){if(G.t-G.chk[i]>25){delete G.chk[i];unmark(i)}}}
+}
+
+/* ---------- 找人模式 ---------- */
+function updSeek(dt){
+ const P=G.P,d=G.d;
+ for(const H of G.hiders){
+  if(H.state==='found')continue;
+  H.walk=false;
+  if(H.state==='hidden'){
+   H.vis=false;
+   H.rt-=dt;
+   if(H.rt<=0){H.rt=2+Math.random()*2;if(P.f===H.f&&Math.abs(P.x-H.x)<150&&Math.random()<.45){const el=spotEl(H.spot);el.classList.add('shake');later(()=>el.classList.remove('shake'),600)}}
+   if(G.phase==='play'){H.cool-=dt;if(H.cool<=0){if(!(P.f===H.f&&Math.abs(P.x-H.x)<380)&&!(P.busy&&P.busy.spot===H.spot))beginMove(H);else H.cool=1.5}}
+  }else{
+   H.vis=true;
+   if(H.state==='move'&&sees(P,H,300)){H.state='flee';say(H,'被看到了！',900);snd([[880,.08]]);G.spotted++}
+   const done=follow(H,dt,H.state==='flee'?d.hs:d.hs*.7);
+   if(done)settle(H);
+   else if(!P.busy&&P.f===H.f&&Math.abs(P.x-H.x)<32)foundH(H);
+  }
+ }
+}
+function beginMove(H){
+ const P=G.P,c=[];
+ for(let i=0;i<10;i++){
+  if(i===H.spot||G.occ[i]||G.res[i])continue;
+  if(spf(i)===P.f&&Math.abs(spx(i)-P.x)<260)continue;
+  let sc=Math.random()*3;if(G.chk[i])sc+=2.5;sc-=Math.abs(spx(i)-H.x)/900+(spf(i)!==H.f?.5:0);c.push([sc,i]);
+ }
+ if(!c.length){H.cool=3;return}
+ c.sort((a,b)=>b[0]-a[0]);const t=c[0][1];
+ G.occ[H.spot]=null;H.x=spx(H.spot);H.f=spf(H.spot);G.res[t]=H;H.target=t;planRoute(H,t);H.state='move';H.vis=true;
+}
+function settle(H){
+ G.res[H.target]=null;H.spot=H.target;G.occ[H.spot]=H;H.x=spx(H.spot);H.f=spf(H.spot);H.state='hidden';H.vis=false;H.cool=rnd(G.d.mv);
+}
+function foundH(H){
+ if(H.state==='found')return;
+ H.state='found';H.vis=false;G.nf++;
+ if(G.res[H.target]===H)G.res[H.target]=null;
+ if(G.occ[H.spot]===H)G.occ[H.spot]=null;
+ const x=H.x,y=EY(H);
+ const pop=document.createElementNS(NS,'g');pop.setAttribute('class','pop');pop.style.transform=`translate(${x}px,${y+6}px)`;
+ pop.innerHTML=`<g class="jump">${animalG(H.t,.8)}</g>`;$('#fl').appendChild(pop);later(()=>pop.remove(),3000);
+ const sl=$('#slot'+H.id);if(sl)sl.classList.remove('gray');
+ say(H,'找到'+ANIMALS[H.t].name+'！',1500);sparkle(x,y-40);snd(SND.found);addScore(100);
+ if(G.nf===G.all.length)endSeek(true);
+}
+function collect(i){
+ const T=G.tre[i];if(!T)return false;delete G.tre[i];
+ mark(i,'💎','#f9a825');const p=G.P;sparkle(p.x,EY(p)-40,['💎','✨','⭐'],10);snd(SND.win);
+ const v=Math.round(T.v*(INV.own.magnet?1.5:1));addScore(v,1);bubble(p.x,EY(p)-100,'💎 發現寶藏！+'+v,1800);return true;
+}
+function doSearch(i){
+ const H=G.occ[i];let got=false;
+ if(H&&H.state==='hidden'){foundH(H);got=true}
+ const tr=collect(i);
+ if(tr){if(Math.random()<.45)later(()=>G&&!G.ended&&(Math.random()<.5?fateCard():quiz()),900);return}
+ if(got){if(Math.random()<.2)later(()=>G&&!G.ended&&quiz(),1500);return}
+ G.chk[i]=G.t;mark(i,'✕','#e53935');say(G.P,rand(['空空的～','沒有人耶','這裡沒有！']),1000);snd(SND.empty);
+ if(!G.quizSeen||Math.random()<.4)later(()=>{if(G&&!G.ended){(!G.quizSeen||Math.random()<.6)?quiz():fateCard()}},900);
+}
+function hideBonus(i){
+ if(G.tre&&G.tre[i])collect(i);
+ if(Math.random()<.3)later(()=>{if(G&&!G.ended&&G.P.hidden)Math.random()<.5?fateCard():quiz()},900);
+}
+const QZ=[['什麼東西越洗越髒？','水',['衣服','肥皂']],['什麼門永遠關不上？','球門',['大門','窗門']],['什麼東西越寫越短？','鉛筆',['書包','桌子']],['什麼東西有很多腳卻不會走路？','桌子',['小狗','螃蟹']],['什麼車子不能坐？','風車',['腳踏車','公車']],['什麼蛋不能吃？','笨蛋',['茶葉蛋','鳥蛋']],['什麼東西是你的，別人卻用得比你多？','名字',['錢','書包']],['一年當中，哪幾個月有 28 天？','每個月',['只有二月','十二月']],['什麼東西打破了才能吃？','雞蛋',['玻璃','鏡子']],['什麼東西有牙齒卻不會咬人？','梳子',['小狗','老虎']],['什麼東西有眼睛卻看不見？','針',['貓','青蛙']],['什麼東西愈熱愈愛跑出來？','汗',['冰淇淋','雪人']],['什麼東西只會增加、不會減少？','年齡',['氣球','溫度']],['什麼東西一說出它的名字就消失了？','安靜',['秘密','霧']],['有人掉進河裡，頭髮卻沒濕，為什麼？','他是光頭',['戴了帽子','頭髮防水']],['什麼東西沒有生命卻會走？','時鐘',['石頭','花朵']]];
+const QEXP={'水':'水把髒東西帶走，自己就變髒了。','球門':'足球場的球門，是用來進球的，不能「關」。','鉛筆':'一直寫，筆芯就越來越短。','桌子':'桌子有四隻腳，可是不會走路。','風車':'風車是被風吹轉的，沒辦法坐在上面。','笨蛋':'「笨蛋」是罵人的話，不是真的蛋。','名字':'你的名字，是別人一直叫你才用到的。','每個月':'每個月至少都有 28 天，只是有的月份更多。','雞蛋':'要把蛋殼打破才能吃到裡面。','梳子':'梳子有一排「齒」，卻不會咬人。','針':'縫衣針有「針眼」，但它看不見。','汗':'天氣一熱，汗就跑出來了。','年齡':'年齡每年都會多一歲，不會變少。','安靜':'你一說話，安靜就消失了。','他是光頭':'他沒有頭髮，所以沒有濕。','時鐘':'時鐘沒有生命，指針卻一直在走。'};
+
+QZ.push(
+['小明的媽媽有三個兒子，老大叫大毛，老二叫二毛，老三叫什麼？','小明',['三毛','小毛']],
+['房間裡有蠟燭、油燈和火爐，你只有一根火柴，要先點哪一個？','火柴',['蠟燭','火爐']],
+['什麼東西越拉越長，一放手就變短？','橡皮筋',['鉛筆','紙']],
+['什麼東西被打破了，大家反而很開心？','紀錄',['盤子','玻璃杯']],
+['大象為什麼不愛用電腦？','怕老鼠',['鼻子太長','沒有手']],
+['什麼東西沒有嘴巴，卻會「說故事」？','書',['石頭','椅子']],
+['什麼花不用種也不用澆水？','浪花',['向日葵','玫瑰']],
+['什麼魚不會游泳？','木魚',['金魚','鯨魚']],
+['什麼瓜不能吃？','傻瓜',['西瓜','南瓜']],
+['什麼馬不會跑？','木馬',['斑馬','駿馬']],
+['什麼雞沒有翅膀？','田雞',['母雞','公雞']],
+['什麼人最不怕冷？','雪人',['老人','胖子']],
+['什麼茶不能喝？','茶几',['紅茶','綠茶']],
+['什麼東西別人看得見，你自己卻看不見？','後腦杓',['手指','鞋子']],
+['什麼東西一定要「打開」才能用？','傘',['鑰匙','槌子']],
+['什麼床不能睡？','河床',['沙發床','嬰兒床']],
+['什麼水不能喝？','薪水',['礦泉水','果汁']],
+['什麼東西在早餐前絕對吃不到？','午餐和晚餐',['蘋果','麵包']],
+['早上四隻腳，中午兩隻腳，晚上三隻腳的是什麼？','人',['貓','桌子']],
+['什麼東西沒有腳，卻會一直跳？','心臟',['石頭','桌子']],
+['什麼東西可以讓人「進去」又「出來」？','門',['牆','地板']],
+['什麼東西有很多洞，卻能吸飽水？','海綿',['籃子','篩子']],
+['桌上有 3 顆蘋果，你拿走 2 顆，你現在有幾顆？','2 顆',['1 顆','3 顆']],
+['兩個人下了 5 盤棋，每個人都贏了 3 盤，為什麼？','他們不是跟對方下',['有人作弊','平手']],
+['爸爸的哥哥的兒子，和你是什麼關係？','堂兄弟',['表兄弟','親兄弟']],
+['什麼東西加在一起，1 + 1 還是等於 1？','一滴水加一滴水',['一顆糖加一顆糖','一個人加一個人']],
+['什麼動物遇到危險會自己斷尾巴逃跑？','壁虎',['小狗','小貓']],
+['什麼東西白天躲起來，晚上才出現在天空？','星星',['太陽','雲']],
+['什麼東西越洗越小，卻越洗越乾淨？','肥皂',['毛巾','水']],
+['什麼動物最會變魔術？','變色龍',['大象','烏龜']],
+['什麼東西越被「吹」越大？','氣球',['蠟燭','樹葉']],
+['哪個字大家最常寫錯、唸錯？','錯',['對','好']],
+['什麼橋看得見，卻不能走上去？','彩虹橋',['拱橋','吊橋']],
+['哪一種貓不會抓老鼠？','熊貓',['黑貓','波斯貓']],
+['哪一種狗不會叫？','熱狗',['獵狗','小狗']],
+['什麼熊不用吃東西？','玩具熊',['黑熊','北極熊']],
+['什麼鼠不會被貓抓走？','滑鼠',['老鼠','松鼠']],
+['哪一種星星不在天空上？','明星',['北極星','流星']]
+);
+Object.assign(QEXP,{'小明':'題目一開始就說了：「小明的媽媽」。','火柴':'不先點火柴，什麼都點不著。','橡皮筋':'拉開就變長，放手又彈回去。','紀錄':'破了紀錄是好事，大家都會替你開心。','怕老鼠':'電腦的「滑鼠」，大象怕老鼠，所以不敢用。','書':'一頁一頁翻開，就能讀到好多故事。','浪花':'浪花是海浪打出來的白色水花。','木魚':'木魚是敲出聲音的木頭樂器，不是真的魚。','傻瓜':'傻瓜是形容人，不是真的瓜。','木馬':'木頭做的馬，只能搖，不會跑。','田雞':'田雞其實是青蛙，沒有翅膀。','雪人':'雪人是雪做的，當然不怕冷（怕熱才對）。','茶几':'茶几是放杯子的小桌子，不是茶。','後腦杓':'不照鏡子就看不到自己的後腦杓。','傘':'雨傘要撐開才能擋雨。','河床':'河床是河底的地面，不是用來睡覺的床。','薪水':'薪水就是工作領到的錢，不是水。','午餐和晚餐':'早餐前當然還沒到中午和晚上。','人':'嬰兒用爬的（四隻腳），長大用走的（兩隻腳），老了拿拐杖（三隻腳）。','心臟':'心臟沒有腳，卻一直「撲通撲通」跳。','門':'人從門進出，門就是出入口。','海綿':'海綿有很多小洞，可以吸好多水。','2 顆':'「你拿走的」就是你的，所以你有 2 顆。','他們不是跟對方下':'兩個人各自跟別人下棋，所以可以都贏 3 盤。','堂兄弟':'爸爸那邊同姓的兄弟姊妹叫堂的，媽媽那邊叫表的。','一滴水加一滴水':'兩滴水合在一起，變成一大滴水。','壁虎':'壁虎斷了尾巴，還會再長出新的。','星星':'太陽出來以後，星星就被亮光蓋住了。','肥皂':'洗東西時肥皂會越用越小。','變色龍':'變色龍會隨環境改變身體的顏色，像變魔術。','氣球':'越吹氣，氣球就越大。','錯':'「錯」這個字本身常常被寫錯。','彩虹橋':'彩虹像一座橋，卻沒辦法走上去。','熊貓':'熊貓雖然叫「貓」，其實是熊，不抓老鼠。','熱狗':'熱狗是食物，不是真的狗，不會叫。','玩具熊':'玩具熊是娃娃，不需要吃東西。','滑鼠':'電腦的滑鼠不是動物，貓不會抓它。','明星':'明星是指有名的人，不是天上的星星。'});
+const FATE=[{e:'🧧',t:'大紅包 +200',c:200},{e:'💰',t:'小紅包 +80',c:80},{e:'🍀',t:'幸運草 +120',c:120},{e:'🕳️',t:'掉進洞裡 -80',c:-80},{e:'☁️',t:'烏雲罩頂 -40',c:-40},{e:'⏱️',time:'good'},{e:'⌛',time:'bad'},{e:'👂',t:'偷聽券 +1',hint:1,seekOnly:1}];
+function fateLabel(f){if(f.t)return f.t;const sk=G.mode==='seek';return f.time==='good'?(sk?'時間魔法 +15 秒':'時間魔法 少撐 10 秒'):(sk?'時間被偷走 -10 秒':'時間被偷走 多撐 8 秒')}
+function showEv(html){$('#ev').innerHTML=`<div class="box">${html}</div>`;$('#ev').hidden=false;G.pause=true;snd([[660,.08],[880,.1]])}
+function closeEv(){$('#ev').hidden=true;G.pause=false;G.P.pend=null;G.P.dest=null}
+function fateCard(){
+ if(!G||G.ended)return;
+ const pool=shuffle(FATE.filter(f=>!(f.seekOnly&&G.mode!=='seek')&&!(G.lucky&&(f.c<0||f.time==='bad')))).slice(0,3);G.fate=pool;
+ showEv(`<div class="rt">🎴 命運翻牌</div><p>選一張牌，看看你的運氣！</p><div class="cards">${pool.map((f,k)=>`<button class="fc" data-k="${k}">🎴</button>`).join('')}</div>`);
+}
+function quiz(){
+ if(!G||G.ended)return;
+ let c=QZ.map((q,i)=>i).filter(i=>!QSEEN.includes(QZ[i][0]));if(!c.length){QSEEN=[];c=QZ.map((q,i)=>i)}
+ G.quizSeen=true;const qi=rand(c);QSEEN.push(QZ[qi][0]);lsS('hs_q_'+CUR,JSON.stringify(QSEEN));const q=QZ[qi];
+ const opts=shuffle([q[1],...q[2]]);
+ showEv(`<div class="rt">🧠 腦筋急轉彎</div><div class="q">${q[0]}</div>${opts.map(o=>`<button class="opt" data-a="${o}" data-ok="${o===q[1]?1:0}">${o}</button>`).join('')}<p style="font-size:15px;color:#777">答對 +100 金幣，答錯 -50 金幣</p>`);
+}
+$('#ev').addEventListener('click',e=>{
+ const fc=e.target.closest('.fc'),op=e.target.closest('.opt'),ok=e.target.closest('#evok');
+ if(ok){closeEv();return}
+ if(fc&&!fc.classList.contains('open')&&G.fate){
+  const k=+fc.dataset.k,f=G.fate[k];
+  document.querySelectorAll('#ev .fc').forEach((b,j)=>{const g=G.fate[j];b.classList.add('open',j===k?'pick':'dim');b.innerHTML=`${g.e}<small>${fateLabel(g)}</small>`});
+  if(f.c)addScore(f.c,1);
+  if(f.time==='good'){G.mode==='seek'?G.left+=15:G.left=Math.max(5,G.left-10)}
+  if(f.time==='bad'){G.mode==='seek'?G.left=Math.max(5,G.left-10):G.left+=8}
+  if(f.hint){G.hints++;updHint()}
+  snd(f.c<0||f.time==='bad'?SND.lose:SND.found);G.fate=null;
+  $('#ev .box').insertAdjacentHTML('beforeend','<button class="btn" id="evok" style="margin-top:6px">好！</button>');
+ }
+ if(op&&!op.disabled){
+  const good=op.dataset.ok==='1';
+  document.querySelectorAll('#ev .opt').forEach(b=>{b.disabled=true;if(b.dataset.ok==='1')b.classList.add('ok')});
+  if(!good)op.classList.add('no');
+  addScore(good?100:-50,1);snd(good?SND.found:SND.lose);
+  const ans=document.querySelector('#ev .opt.ok').dataset.a;
+  $('#ev .box').insertAdjacentHTML('beforeend',`<p>${good?'🎉 答對了！+100 金幣':'😅 答錯了… -50 金幣'}</p><p style="background:#fff8d6;border-radius:14px;padding:8px 10px;font-size:17px">💡 正確答案：<b>${ans}</b><br><small style="color:#777;font-size:14px">${QEXP[ans]||''}</small></p><button class="btn" id="evok">好！</button>`);
+ }
+});
+function hint(){
+ if(G.mode!=='seek'||!G.run||G.hints<=0)return;
+ const here=G.hiders.filter(h=>h.state!=='found');
+ if(G.vil&&!here.length){
+  const al2=G.all.filter(h=>h.state!=='found');if(!al2.length)return;
+  const h=rand(al2);G.hints--;updHint();
+  msg(`👂 聽到偷笑聲…好像是從${h.where==='village'?'村子的戶外':'「'+HN[h.where]+'」裡面'}傳來的！`);
+  later(()=>{if(G&&G.run)msg('走到東西旁邊按「搜尋」、房子門口按「進去」！')},4500);snd(SND.hint);return;
+ }
+ if(!here.length)return;
+ if(G.world==='map')return hintM();
+ const P=G.P,al=G.hiders.filter(h=>h.state!=='found');if(!al.length)return;
+ al.sort((a,b)=>(Math.abs(a.x-P.x)+(a.f!==P.f?700:0))-(Math.abs(b.x-P.x)+(b.f!==P.f?700:0)));
+ const h=al[0];G.hints--;updHint();
+ const where=(h.f===P.f?'同一層':h.f<P.f?'樓上':'樓下'),side=h.x>P.x?'右邊':'左邊';
+ msg(`👂 聽到了…最近的偷笑聲在${where}的${side}！`);later(()=>{if(G&&G.run)msg('走到東西旁邊按「搜尋」！')},4500);
+ if(h.state==='hidden'&&h.f===P.f&&Math.abs(h.x-P.x)<400){const el=spotEl(h.spot);el.classList.add('shake');later(()=>el.classList.remove('shake'),1500)}
+ snd(SND.hint);
+}
+function endSeek(win){
+ if(G.ended)return;G.ended=true;G.run=false;
+ if(win){
+  const stars=1+(G.left/G.total>.3?1:0)+(G.hints===G.d.hints?1:0);addScore(stars*100+Math.max(0,Math.floor(G.left)),1);
+  snd(SND.win);sparkle(G.P.x,EY(G.P)-60,['🎉','⭐','✨','🎈'],18);
+  later(()=>result(true,stars,'全部找到了！',`${ANIMALS[S.animal].name}好厲害！${stars===3?'完美三顆星！':'下次試試少用「偷聽」、動作更快～'}`),1100);
+ }else{
+  snd(SND.lose);
+  later(()=>result(false,0,'時間到了！',`找到 ${G.nf} / ${G.hiders.length} 位朋友。小提醒：看到他們跑動時要追上去喔！`),500);
+ }
+}
+
+/* ---------- 躲藏模式 ---------- */
+function updHide(dt){
+ const S_=G.S,P=G.P,d=G.d;S_.walk=false;
+ const cone=S_.fl.querySelector('.cone');
+ if(G.phase==='count'){
+  cone.style.display='none';
+  G.cnt+=dt;const n=Math.floor(G.cnt/.8)+1;
+  if(n!==G.cn&&n<=10){G.cn=n;say(S_,n+'…',700);snd([[300+n*30,.06]])}
+  if(G.cnt>=8.4){G.phase='play';S_.dir=1;S_.state='search';say(S_,'我來找囉！',1400);msg('鬼出動了！躲好不要被看到，撐到時間結束就贏了！');snd([[600,.1],[800,.1]])}
+  return;
+ }
+ cone.style.display='';
+ const vis=!P.hidden&&sees(S_,P,d.vis);
+ if(vis){
+  G.lastSeen=G.t;
+  if(S_.state!=='chase'){
+   if(S_.state==='check'&&S_.target!=null){const el=spotEl(S_.target);if(el)el.classList.remove('open')}
+   S_.state='chase';S_.route=[];S_.wait=0;G.spotted++;say(S_,'看到你了！',1200);snd([[500,.08],[700,.08]]);
+  }
+ }
+ cone.style.fill=S_.state==='chase'?'rgba(255,82,82,.3)':'rgba(255,235,59,.22)';
+ switch(S_.state){
+  case 'search':{
+   let t=G.heard;G.heard=null;
+   if(t==null){let best=1e9;for(let i=0;i<10;i++){let sc=Math.abs(spx(i)-S_.x)+(spf(i)!==S_.f?500:0)+Math.random()*350;if(G.chk[i]&&G.t-G.chk[i]<25)sc+=900;if(sc<best){best=sc;t=i}}}
+   S_.target=t;planRoute(S_,t);S_.state='go';break}
+  case 'go':
+   if(follow(S_,dt,d.ss*.8)){S_.state='check';S_.ct=0;spotEl(S_.target).classList.add('open')}
+   break;
+  case 'check':
+   S_.ct+=dt;
+   if(S_.ct>=.9){
+    spotEl(S_.target).classList.remove('open');
+    if(P.hidden&&P.spot===S_.target){endHide(false);break}
+    G.chk[S_.target]=G.t;mark(S_.target,'✔','#43a047');say(S_,'沒有人～',900);S_.state='search';
+   }
+   break;
+  case 'chase':
+   if(P.hidden){G.heard=P.spot;S_.state='search';S_.route=[];say(S_,'躲在這裡嗎？',1000);break}
+   if(!vis&&G.t-G.lastSeen>2.2){S_.state='search';S_.route=[];say(S_,'咦？跑去哪了…',1200);break}
+   if(S_.f!==P.f){if(!S_.route.length)planStairs(S_,P.f);follow(S_,dt,d.ss*1.02)}
+   else{
+    S_.route=[];const dx=P.x-S_.x;
+    if(Math.abs(dx)<26){endHide(false);break}
+    S_.dir=dx>0?1:-1;S_.x+=S_.dir*Math.min(d.ss*1.02*dt,Math.abs(dx));S_.walk=true;
+   }
+   break;
+ }
+}
+function endHide(win){
+ if(G.ended)return;
+ if(!win&&G.shield>0){
+  G.shield--;const S_=G.S,P=G.P;snd(SND.found);bubble(P.x,EY(P)-100,'🛡️ 護身符擋住了！',2000);
+  if(S_.target!=null){const el=spotEl(S_.target);if(el)el.classList.remove('open')}
+  S_.state='search';S_.route=[];S_.wait=0;G.lastSeen=G.t-9;G.heard=null;
+  if(G.world==='map'){const sp=THEMES[G.cur].spots,b=sp.filter(p=>Math.hypot(p.x-P.x,p.y-P.y)>600),q=rand(b.length?b:sp);S_.x=q.x;S_.y=q.y+40}
+  else{S_.x=P.x<800?1450:150;S_.f=P.f}
+  return;
+ }G.ended=true;G.run=false;
+ const P=G.P;
+ if(!win){
+  P.hidden=false;snd(SND.lose);say(G.S,'抓到你了！',1500);
+  later(()=>result(false,0,'被抓到了！','小祕訣：趁鬼背對你、或走遠時再躲，別在他面前躲進去！'),1300);
+ }else{
+  const stars=G.spotted===0?3:G.spotted<=2?2:1;addScore(stars*100+(G.spotted===0?100:0),1);
+  snd(SND.win);sparkle(P.x,EY(P)-60,['🎉','⭐','✨','🎈'],18);
+  later(()=>result(true,stars,'躲贏了！',stars===3?'一次都沒被看到，超級隱形！':`被看到 ${G.spotted} 次還是逃掉了，好厲害！`),1000);
+ }
+}
+
+/* ---------- 操作 ---------- */
+function nearSpot(){
+ const P=G.P;if(P.hidden)return P.spot;
+ let b=-1,bd=56;
+ for(let i=0;i<10;i++){if(spf(i)!==P.f)continue;const dx=Math.abs(spx(i)-P.x);if(dx<bd){bd=dx;b=i}}
+ return b;
+}
+function act(ii){
+ if(!G||!G.run||G.dead)return;
+ if(G.world==='map')return actM(ii);
+ const P=G.P;if(P.busy)return;
+ if(P.hidden){P.hidden=false;G.occ[P.spot]=null;P.x=spx(P.spot);snd(SND.move);return}
+ const i=ii!=null?ii:nearSpot();
+ if(i<0){if(G.vil&&P.f===1&&Math.abs(P.x-EXIT_X)<52)exitHouse();return}
+ if(G.mode==='seek'){
+  P.x=spx(i);const el=spotEl(i);el.classList.add('open');later(()=>el.classList.remove('open'),700);
+  P.busy={t:0,dur:INV.own.lens?.55:.9,spot:i,done:()=>doSearch(i)};snd(SND.click);
+ }else{
+  if(G.occ[i])return;
+  P.x=spx(i);snd(SND.click);
+  P.busy={t:0,dur:.35,spot:i,done:()=>{
+   P.hidden=true;P.spot=i;G.occ[i]='me';hideBonus(i);
+   const S_=G.S;
+   if(G.phase==='play'&&S_.where===G.cur&&S_.f===P.f&&Math.abs(S_.x-P.x)<260&&Math.random()<G.d.hear&&S_.state!=='chase'&&S_.state!=='check'){G.heard=i;S_.state='search';S_.route=[];say(S_,'咦？有聲音…',1000)}
+  }};
+ }
+}
+function stairs(dir){
+ if(!G||!G.run||G.dead||G.world==='map')return;
+ const P=G.P;if(P.busy||P.hidden||G.lock>0)return;
+ const sx=STX.find(x=>Math.abs(P.x-x)<50);if(sx==null)return;
+ const nf=dir===0?1-P.f:(dir<0?0:1);if(nf===P.f)return;
+ P.f=nf;P.x=sx;G.lock=.4;snd(SND.move);
+}
+function setBtn(id,text,dis){
+ const k=id+text+dis;if(G.ui[id]===k)return;G.ui[id]=k;
+ const b=$(id);b.textContent=text;b.disabled=dis;
+}
+
+/* ---------- 畫面更新 ---------- */
+function render(dt){
+ if(G.world==='map')return renderM(dt);
+ const P=G.P;
+ const tc=Math.max(0,Math.min(W-VW,P.x-VW/2));G.cam+=(tc-G.cam)*Math.min(1,dt*6);
+ $('#stage').setAttribute('viewBox',`${G.cam.toFixed(1)} 0 ${VW} 480`);
+ drawEnt(P,P.hidden);
+ if(G.mode==='seek')G.hiders.forEach(h=>drawEnt(h));else if(G.S.where===G.cur)drawEnt(G.S);
+ // 進度條
+ const pb=$('#pbar');
+ if(P.busy&&G.mode==='seek'){pb.style.display='';pb.style.transform=`translate(${P.x}px,${FY[P.f]-72}px)`;$('#pfill').setAttribute('width',(46*Math.min(1,P.busy.t/P.busy.dur)).toFixed(1))}else pb.style.display='none';
+ // 靠近的東西
+ const ni=G.run?nearSpot():-1;
+ if(ni!==G.near){if(G.near>=0){const o=spotEl(G.near);if(o)o.classList.remove('near')}if(ni>=0&&!P.hidden)spotEl(ni).classList.add('near');G.near=ni}
+ // 時間
+ const bar=$('#bar');if(bar){bar.firstChild.style.width=Math.max(0,G.left/G.total*100)+'%';bar.classList.toggle('low',G.left/G.total<.25);$('#tm').textContent=Math.ceil(Math.max(0,G.left))}
+ // 小地圖
+ const mp=$('#mP');mp.setAttribute('cx',(P.x*.2).toFixed(1));mp.setAttribute('cy',(P.f?62:26)-6);
+ if(G.mode==='hide'){
+  const S_=G.S,ms=$('#mS'),dist=Math.abs(S_.x-P.x)+(S_.f!==P.f?250:0);
+  if(S_.where===G.cur&&dist<G.d.minir){ms.setAttribute('display','');ms.setAttribute('cx',(S_.x*.2).toFixed(1));ms.setAttribute('cy',(S_.f?62:26)-6)}else ms.setAttribute('display','none');
+ }
+}
+
+/* ---------- 神祕村：俯視大地圖 ---------- */
+const coneM=(R,fill)=>{const c=Math.cos(.9),s=Math.sin(.9);return `<g transform="translate(0,-30)"><path class="cone" style="${fill?'fill:'+fill:''}" d="M0,0L${(R*c).toFixed(1)},${(-R*s).toFixed(1)}A${R},${R} 0 0 1 ${(R*c).toFixed(1)},${(R*s).toFixed(1)}Z"/></g>`};
+const SPM=i=>THEMES[G.cur].spots[i];
+function sees2(a,b,R){
+ const dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);
+ if(dd<55)return true;if(dd>R)return false;
+ return (dx*a.fx+dy*a.fy)/dd>Math.cos(.9);
+}
+function moveTo(e,tx,ty,sp,dt){
+ const dx=tx-e.x,dy=ty-e.y,dd=Math.hypot(dx,dy);
+ if(dd<4)return true;
+ const st=Math.min(sp*dt,dd);e.fx=dx/dd;e.fy=dy/dd;e.x+=e.fx*st;e.y+=e.fy*st;e.walk=true;
+ return dd-st<4;
+}
+function buildMiniM(){
+ const m=$('#mini');m.setAttribute('viewBox','0 0 320 200');
+ let s=`<polygon points="${CURLAND.map(p=>(p[0]*.2)+','+(p[1]*.2)).join(' ')}" fill="#b9dd8a" stroke="#6aa0d8" stroke-width="3"/>`;
+ THEMES[G.cur].spots.forEach(p=>{s+=`<rect x="${p.x*.2-4}" y="${p.y*.2-4}" width="8" height="8" rx="2" fill="#b39ddb"/>`});
+ s+='<circle id="mS" r="5.5" fill="#e53935" stroke="#fff" stroke-width="1.5" display="none"/><circle id="mP" r="5.5" fill="#1e88e5" stroke="#fff" stroke-width="1.5"/>';
+ m.innerHTML=s;
+}
+function nearSpotM(){
+ const P=G.P;if(P.hidden)return P.spot;
+ let b=-1,bd=72;
+ THEMES[G.cur].spots.forEach((p,i)=>{const dd=Math.hypot(p.x-P.x,p.y-P.y);if(dd<bd){bd=dd;b=i}});
+ return b;
+}
+function updSeekM(dt){
+ const P=G.P,d=G.d;
+ for(const H of G.hiders){
+  if(H.state==='found')continue;
+  H.walk=false;
+  if(H.state==='hidden'){
+   H.vis=false;
+   H.rt-=dt;
+   if(H.rt<=0){H.rt=2+Math.random()*2;if(Math.hypot(P.x-H.x,P.y-H.y)<170&&Math.random()<.45){const el=spotEl(H.spot);el.classList.add('shake');later(()=>el.classList.remove('shake'),600)}}
+   if(G.phase==='play'){H.cool-=dt;if(H.cool<=0){if(!sees2(P,H,420)&&Math.hypot(P.x-H.x,P.y-H.y)>260&&!(P.busy&&P.busy.spot===H.spot))beginMoveM(H);else H.cool=1.5}}
+  }else{
+   H.vis=true;
+   if(H.state==='move'&&sees2(P,H,320)){H.state='flee';say(H,'被看到了！',900);snd([[880,.08]]);G.spotted++}
+   const done=moveTo(H,H.tx,H.ty,H.state==='flee'?d.hs:d.hs*.7,dt);
+   if(done)settleM(H);
+   else if(!P.busy&&Math.hypot(P.x-H.x,P.y-H.y)<34)foundH(H);
+  }
+ }
+}
+function beginMoveM(H){
+ const P=G.P,sp=THEMES[G.cur].spots,c=[];
+ sp.forEach((p,i)=>{
+  if(p.house||i===H.spot||G.occ[i]||G.res[i])return;
+  if(Math.hypot(p.x-P.x,p.y-P.y)<300)return;
+  let sc=Math.random()*3;if(G.chk[i])sc+=2.5;sc-=Math.hypot(p.x-H.x,p.y-H.y)/700;c.push([sc,i]);
+ });
+ if(!c.length){H.cool=3;return}
+ c.sort((a,b)=>b[0]-a[0]);const t=c[0][1];
+ G.occ[H.spot]=null;const op=sp[H.spot];H.x=op.x;H.y=op.y+18;G.res[t]=H;H.target=t;H.tx=sp[t].x;H.ty=sp[t].y+18;H.state='move';H.vis=true;
+}
+function settleM(H){
+ G.res[H.target]=null;H.spot=H.target;G.occ[H.spot]=H;const p=SPM(H.spot);H.x=p.x;H.y=p.y+18;H.state='hidden';H.vis=false;H.cool=rnd(G.d.mv);
+}
+function updHideM(dt){
+ const S_=G.S,P=G.P,d=G.d,sp=THEMES[G.cur].spots;S_.walk=false;
+ const cone=S_.g.querySelector('.cone');
+ if(G.phase==='count'){
+  cone.style.display='none';
+  G.cnt+=dt;const n=Math.floor(G.cnt/.8)+1;
+  if(n!==G.cn&&n<=10){G.cn=n;say(S_,n+'…',700);snd([[300+n*30,.06]])}
+  if(G.cnt>=8.4){G.phase='play';S_.state='search';say(S_,'我來找囉！',1400);msg('鬼出動了！躲好不要被看到，撐到時間結束就贏了！');snd([[600,.1],[800,.1]])}
+  return;
+ }
+ cone.style.display='';
+ const vis=!P.hidden&&sees2(S_,P,d.vis);
+ if(vis){
+  G.lastSeen=G.t;
+  if(S_.state!=='chase'){
+   if(S_.state==='check'&&S_.target!=null){const el=spotEl(S_.target);if(el)el.classList.remove('open')}
+   S_.state='chase';G.spotted++;say(S_,'看到你了！',1200);snd([[500,.08],[700,.08]]);
+  }
+ }
+ cone.style.fill=S_.state==='chase'?'rgba(255,82,82,.3)':'rgba(255,235,59,.22)';
+ switch(S_.state){
+  case 'search':{
+   let t=G.heard;G.heard=null;
+   if(t==null){let best=1e9;sp.forEach((p,i)=>{let sc=Math.hypot(p.x-S_.x,p.y-S_.y)+Math.random()*320;if(G.chk[i]&&G.t-G.chk[i]<25)sc+=900;if(sc<best){best=sc;t=i}})}
+   S_.target=t;S_.state='go';break}
+  case 'go':{
+   const p=sp[S_.target];
+   if(moveTo(S_,p.x,p.y+18,d.ss*.8,dt)){if(p.house){seekerVisit(S_,p.house);break}S_.state='check';S_.ct=0;spotEl(S_.target).classList.add('open')}
+   break}
+  case 'check':
+   S_.ct+=dt;
+   if(S_.ct>=.9){
+    spotEl(S_.target).classList.remove('open');
+    if(P.hidden&&P.spot===S_.target){endHide(false);break}
+    G.chk[S_.target]=G.t;mark(S_.target,'✔','#43a047');say(S_,'沒有人～',900);S_.state='search';
+   }
+   break;
+  case 'chase':
+   if(P.hidden){G.heard=P.spot;S_.state='search';say(S_,'躲在這裡嗎？',1000);break}
+   if(!vis&&G.t-G.lastSeen>2.2){S_.state='search';say(S_,'咦？跑去哪了…',1200);break}
+   if(Math.hypot(P.x-S_.x,P.y-S_.y)<28){endHide(false);break}
+   moveTo(S_,P.x,P.y,d.ss*1.02,dt);
+   break;
+ }
+}
+function actM(ii){
+ const P=G.P;if(P.busy)return;
+ const sp=THEMES[G.cur].spots;
+ if(P.hidden){P.hidden=false;G.occ[P.spot]=null;P.x=sp[P.spot].x;P.y=sp[P.spot].y+34;snd(SND.move);return}
+ const i=ii!=null?ii:nearSpotM();if(i<0)return;
+ if(sp[i].house)return enterHouse(i);
+ if(G.mode==='seek'){
+  const el=spotEl(i);el.classList.add('open');later(()=>el.classList.remove('open'),700);
+  P.busy={t:0,dur:INV.own.lens?.55:.9,spot:i,done:()=>doSearch(i)};snd(SND.click);
+ }else{
+  if(G.occ[i])return;
+  snd(SND.click);
+  P.busy={t:0,dur:.35,spot:i,done:()=>{
+   P.hidden=true;P.spot=i;G.occ[i]='me';P.x=sp[i].x;P.y=sp[i].y+18;hideBonus(i);
+   const S_=G.S;
+   if(G.phase==='play'&&S_.where===G.cur&&Math.hypot(S_.x-P.x,S_.y-P.y)<300&&Math.random()<G.d.hear&&S_.state!=='chase'&&S_.state!=='check'){G.heard=i;S_.state='search';say(S_,'咦？有聲音…',1000)}
+  }};
+ }
+}
+function hintM(){
+ const P=G.P,al=G.hiders.filter(h=>h.state!=='found');if(!al.length)return;
+ al.sort((a,b)=>Math.hypot(a.x-P.x,a.y-P.y)-Math.hypot(b.x-P.x,b.y-P.y));
+ const h=al[0],dx=h.x-P.x,dy=h.y-P.y,dd=Math.hypot(dx,dy);
+ const names=['東','東南','南','西南','西','西北','北','東北'];
+ const dir=names[Math.round(((Math.atan2(dy,dx)+Math.PI*2)%(Math.PI*2))/(Math.PI/4))%8];
+ const far=dd<260?'很近':dd<600?'不遠':'有點遠';
+ G.hints--;updHint();
+ msg(`👂 聽到偷笑聲從${dir}方傳來，${far}喔！`);later(()=>{if(G&&G.run)msg('走到建築旁按「搜尋」或「進去」！')},4500);
+ if(h.state==='hidden'&&dd<420){const el=spotEl(h.spot);el.classList.add('shake');later(()=>el.classList.remove('shake'),1500)}
+ snd(SND.hint);
+}
+function renderM(dt){
+ const P=G.P;
+ const VH=VHf(),tx=Math.max(0,Math.min(WW-VW,P.x-VW/2)),ty=Math.max(0,Math.min(WH-VH,P.y-VH/2));
+ G.cam[0]+=(tx-G.cam[0])*Math.min(1,dt*6);G.cam[1]+=(ty-G.cam[1])*Math.min(1,dt*6);
+ $('#stage').setAttribute('viewBox',`${G.cam[0].toFixed(1)} ${G.cam[1].toFixed(1)} ${VW} ${VH}`);
+ drawEnt(P,P.hidden);
+ if(G.mode==='seek')G.hiders.forEach(h=>drawEnt(h));else if(G.S.where===G.cur)drawEnt(G.S);
+ // 前後遮擋排序
+ const arr=G.spotItems.slice();arr.push({el:P.g,e:P,k:'p'});
+ if(G.mode==='seek')G.hiders.forEach((h,i)=>h.g&&arr.push({el:h.g,e:h,k:'h'+i}));else if(G.S.g&&G.S.where===G.cur)arr.push({el:G.S.g,e:G.S,k:'g'});
+ const o=arr.map(it=>[it.e?it.e.y:it.y,it]).sort((a,b)=>a[0]-b[0]);
+ const key=o.map(x=>x[1].k).join(',');
+ if(key!==G.ord){G.ord=key;o.forEach(x=>x[1].el.parentNode.appendChild(x[1].el))}
+ const pb=$('#pbar');
+ if(P.busy&&G.mode==='seek'){pb.style.display='';pb.style.transform=`translate(${P.x}px,${P.y-72}px)`;$('#pfill').setAttribute('width',(46*Math.min(1,P.busy.t/P.busy.dur)).toFixed(1))}else pb.style.display='none';
+ const ni=G.run?nearSpotM():-1;
+ if(ni!==G.near){if(G.near>=0){const q=spotEl(G.near);if(q)q.classList.remove('near')}if(ni>=0&&!P.hidden)spotEl(ni).classList.add('near');G.near=ni}
+ const bar=$('#bar');if(bar){bar.firstChild.style.width=Math.max(0,G.left/G.total*100)+'%';bar.classList.toggle('low',G.left/G.total<.25);$('#tm').textContent=Math.ceil(Math.max(0,G.left))}
+ const mp=$('#mP');mp.setAttribute('cx',(P.x*.2).toFixed(1));mp.setAttribute('cy',(P.y*.2).toFixed(1));
+ if(G.mode==='hide'){
+  const S_=G.S,ms=$('#mS'),dist=Math.hypot(S_.x-P.x,S_.y-P.y);
+  if(S_.where===G.cur&&dist<G.d.minir*1.1){ms.setAttribute('display','');ms.setAttribute('cx',(S_.x*.2).toFixed(1));ms.setAttribute('cy',(S_.y*.2).toFixed(1))}else ms.setAttribute('display','none');
+ }
+}
+
+/* ---------- 結果與按鍵 ---------- */
+function result(win,stars,title,sub){
+ const o=$('#ov');o.hidden=false;
+ o.innerHTML=`<div class="box"><div class="rt">${win?'🎉':'😢'} ${title}</div>${win?`<div class="stars">${[1,2,3].map(n=>`<span class="${n<=stars?'on':''}">★</span>`).join('')}</div>`:'<div style="font-size:64px;margin:6px 0">🙈</div>'}<p>${sub}</p><p class="sc">${curUser().name}　本局金幣 ${G.sc>=0?'+':''}${G.sc}　目前共有 💰 ${TOTAL}</p><div class="row"><button class="btn" id="again">再玩一次</button><button class="btn alt" id="home">回選單</button><button class="btn" id="toshop" style="background:linear-gradient(#ffd54f,#ffb300);box-shadow:0 5px 0 #c98f00">🛒 商店</button></div></div>`;
+}
+function toMenu(){stopAll();G=null;$('#ev').hidden=true;$('#game').hidden=true;$('#menu').hidden=false;$('#ov').hidden=true;buildMenu()}
+$('#ov').addEventListener('click',e=>{if(e.target.id==='again')startGame();if(e.target.id==='home')toMenu();if(e.target.id==='toshop'){toMenu();openShop()}});
+$('#start').onclick=startGame;
+$('#back').onclick=toMenu;
+$('#hint').onclick=hint;
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊'};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()},true);
+addEventListener('keydown',e=>{
+ if(!G||G.dead||$('#game').hidden)return;
+ const k=e.key;
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].includes(k))e.preventDefault();
+ if(k==='ArrowLeft'||k==='a'||k==='A')K.l=1;
+ else if(k==='ArrowRight'||k==='d'||k==='D')K.r=1;
+ else if(k==='ArrowUp'||k==='w'||k==='W'){if(G.world==='map')K.u=1;else stairs(-1)}
+ else if(k==='ArrowDown'||k==='s'||k==='S'){if(G.world==='map')K.d=1;else stairs(1)}
+ else if(k===' '||k==='e'||k==='E'||k==='Enter'){if(!e.repeat)act()}
+});
+addEventListener('keyup',e=>{
+ const k=e.key;
+ if(k==='ArrowLeft'||k==='a'||k==='A')K.l=0;
+ if(k==='ArrowRight'||k==='d'||k==='D')K.r=0;
+ if(k==='ArrowUp'||k==='w'||k==='W')K.u=0;
+ if(k==='ArrowDown'||k==='s'||k==='S')K.d=0;
+});
+addEventListener('blur',()=>{K.l=K.r=K.u=K.d=0});
+
+
+const JOY={x:0,y:0};
+(()=>{
+ const j=$('#joy'),k=$('#knob');let pid=null;const R=40;
+ const set=e=>{const r=j.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);const L=Math.hypot(dx,dy);if(L>R){dx=dx/L*R;dy=dy/L*R}
+  k.style.transform=`translate(${dx}px,${dy}px)`;const m=Math.hypot(dx,dy)/R;if(m<.18){JOY.x=JOY.y=0}else{JOY.x=dx/R;JOY.y=dy/R}};
+ const end=()=>{pid=null;JOY.x=JOY.y=0;k.style.transform=''};
+ j.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{j.setPointerCapture(pid)}catch(_){}set(e)});
+ j.addEventListener('pointermove',e=>{if(e.pointerId===pid)set(e)});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(n=>j.addEventListener(n,end));
+})();
+$('#bA').addEventListener('pointerdown',e=>{e.preventDefault();act()});
+let lastLbl='';
+function actLabel(){
+ if(!G||!G.run)return;
+ const P=G.P;let t='動作';
+ if(P.hidden)t='🚪 出來';
+ else if(G.world==='map'){const n=nearSpotM();if(n>=0)t=THEMES[G.cur].spots[n].house?'🚪 進去':G.mode==='seek'?'🔍 搜尋':(G.occ[n]?'動作':'🫣 躲進去')}
+ else{const n=nearSpot();if(n>=0)t=G.mode==='seek'?'🔍 搜尋':(G.occ[n]?'動作':'🫣 躲進去');else if(G.vil&&P.f===1&&Math.abs(P.x-EXIT_X)<52)t='🚪 出去'}
+ if(t!==lastLbl){lastLbl=t;$('#bA').textContent=t}
+}
+setInterval(actLabel,120);
+/* ---------- 觸碰操作（目前停用） ---------- */
+const TOUCH_ON=false;const stageEl=$('#stage');let drag=false;
+function svgPt(ev){const pt=stageEl.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(stageEl.getScreenCTM().inverse())}
+function landClamp(px,py,tx,ty){
+ if(inLand(tx,ty))return {x:tx,y:ty};
+ let lo=0,hi=1;for(let k=0;k<14;k++){const m=(lo+hi)/2;inLand(px+(tx-px)*m,py+(ty-py)*m)?lo=m:hi=m}
+ return {x:px+(tx-px)*lo,y:py+(ty-py)*lo};
+}
+function tapMark(x,y){const c=document.createElementNS(NS,'circle');c.setAttribute('class','tapm');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',22);const fl=$('#fl');if(fl){fl.appendChild(c);later(()=>c.remove(),650)}}
+function groundGo(pt){
+ const P=G.P;
+ if(G.world==='map'){P.dest=landClamp(P.x,P.y,pt.x,pt.y)}
+ else planX(P,Math.max(30,Math.min(W-30,pt.x)),pt.y<350?0:1);
+}
+stageEl.addEventListener('pointerdown',ev=>{
+ if(!TOUCH_ON)return;
+ if(!G||G.dead||!G.run||$('#game').hidden)return;
+ ev.preventDefault();
+ const P=G.P;
+ if(P.hidden){act();return}
+ if(P.busy)return;
+ const t=ev.target.closest&&ev.target.closest('.spot,.door,.stairs'),pt=svgPt(ev);
+ P.pend=null;P.dest=null;P.route=[];drag=false;
+ tapMark(pt.x,pt.y);
+ if(t&&t.classList.contains('spot')){
+  const i=+t.dataset.i;
+  if(G.world==='map'){const p=VSP[i];P.dest=landClamp(P.x,P.y,p.x,p.y+34)}
+  else planX(P,spx(i),spf(i));
+  P.pend={k:'spot',i};
+ }else if(t&&t.classList.contains('door')){planX(P,EXIT_X,1);P.pend={k:'door'}}
+ else if(t&&t.classList.contains('stairs')){const f2=1-P.f;P.route=[{x:+t.dataset.x,stair:true,f2}]}
+ else{groundGo(pt);drag=true}
+});
+stageEl.addEventListener('pointermove',ev=>{
+ if(!drag||!G||G.dead||!G.run||!(ev.buttons&1)&&ev.pointerType==='mouse')return;
+ if(G.P.busy||G.P.hidden)return;
+ groundGo(svgPt(ev));
+});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{drag=false}));
+addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{capture:true});
+applyUser();
+
+</script>
+</body>
+</html>
