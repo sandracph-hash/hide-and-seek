@@ -129,7 +129,7 @@ button{font-family:inherit}
 #joy{pointer-events:auto;touch-action:none;position:relative;width:118px;height:118px;border-radius:50%;background:rgba(20,40,60,.28);border:3px solid rgba(255,255,255,.55);margin-left:6px}
 #knob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(#7ee8ff,#1ea7d6);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);pointer-events:none}
 #dpad .pb{pointer-events:auto;opacity:.9}
-#dpad .pb.act{width:96px;height:96px;min-width:0;padding:0;border-radius:50%;font-size:17px;line-height:1.25;margin-right:6px;border:4px solid #fff;background:radial-gradient(#ff9fbd,#ff5c8a)}
+#dpad .pb.act{width:min(140px,32vw);height:min(140px,32vw);min-width:0;padding:0;border-radius:50%;font-size:24px;line-height:1.25;margin-right:6px;border:4px solid #fff;background:radial-gradient(#ff9fbd,#ff5c8a)}
 #stage{touch-action:none;-webkit-user-select:none;user-select:none}
 .door,.stairs{cursor:pointer}
 #score{font-weight:800;font-size:15px;background:#fff7d6;color:#a86a00;border-radius:999px;padding:5px 12px;box-shadow:0 3px 0 rgba(0,0,0,.1)}
@@ -522,8 +522,10 @@ const MODES={seek:{name:'我來找',em:'🔍',desc:'朋友躲起來了！用手�
 const DIFFS=[
  {name:'簡單',em:'🌱',n:4,time:150,hs:150,mv:[14,24],ss:150,vis:260,ptime:60,hear:.4,minir:9999,hints:3,enter:.25},
  {name:'普通',em:'⭐',n:5,time:140,hs:170,mv:[10,18],ss:172,vis:300,ptime:75,hear:.6,minir:700,hints:2,enter:.4},
- {name:'困難',em:'🔥',n:6,time:120,hs:185,mv:[7,13],ss:192,vis:340,ptime:90,hear:.8,minir:450,hints:1,enter:.55}];
-const DIFFTXT={seek:['找 4 位朋友・150 秒・偶爾換位置','找 5 位朋友・140 秒・會換位置','找 6 位朋友・120 秒・換得很勤'],hide:['撐 60 秒・鬼走得慢・看得近','撐 75 秒・鬼的速度普通','撐 90 秒・鬼又快又敏銳']};
+ {name:'困難',em:'🔥',n:6,time:120,hs:185,mv:[7,13],ss:192,vis:340,ptime:90,hear:.8,minir:450,hints:1,enter:.55},
+ {name:'低年級',em:'🐣',n:3,time:200,hs:120,mv:[22,34],ss:140,vis:230,ptime:60,hear:.3,minir:9999,hints:5,enter:.12}];
+const LOWQ=()=>S.diff===3;
+const DIFFTXT={seek:['找 4 位朋友・150 秒・偶爾換位置','找 5 位朋友・140 秒・會換位置','找 6 位朋友・120 秒・換得很勤','找 3 位朋友・200 秒・很少換位置・腦筋急轉彎會念出來'],hide:['撐 60 秒・鬼走得慢・看得近','撐 75 秒・鬼的速度普通','撐 90 秒・鬼又快又敏銳','撐 60 秒']};
 const S={animal:'cat',theme:'village',mode:'seek',diff:1};
 const ENTRY_X=130,EXIT_X=60;
 const VSP=THEMES.village.spots,HN={};VSP.forEach(p=>{if(p.house)HN[p.house]=p.name});
@@ -614,12 +616,21 @@ $('#shop').addEventListener('click',e=>{
  if(w){const i=SHOP.find(x=>x.id===w.dataset.wear);INV.hat=INV.hat===i.hat?'':i.hat;saveInv();snd(SND.click);renderShop()}
 });
 $('#shopBtn').addEventListener('click',openShop);
-let newAv='cat',renId='',curU=null;
+let newAv='cat',renId='',curU=null,bkCode='',bkMsg='';
+const b64e=t=>btoa(unescape(encodeURIComponent(t))),b64d=t=>decodeURIComponent(escape(atob(t)));
+function makeBackup(){const o={v:1,cur:CUR,u:USERS.map(u=>{const a=u.id===CUR;let inv,q;try{inv=a?INV:JSON.parse(lsG('hs_inv_'+u.id)||'{}')}catch(e){inv={}}try{q=a?QSEEN:JSON.parse(lsG('hs_q_'+u.id)||'[]')}catch(e){q=[]}return{id:u.id,n:u.name,a:u.a,t:a?TOTAL:(+lsG('hs_total_'+u.id)||0),i:inv,q}})};return 'HS1:'+b64e(JSON.stringify(o))}
+function loadBackup(c){c=(c||'').trim();if(c.indexOf('HS1:')!==0)throw 0;const o=JSON.parse(b64d(c.slice(4)));if(!o||!Array.isArray(o.u)||!o.u.length)throw 0;o.u.forEach(x=>{if(!x.id||typeof x.n!=='string')throw 0;const ex=USERS.find(u=>u.id===x.id);if(ex){ex.name=x.n;ex.a=x.a}else USERS.push({id:x.id,name:x.n,a:x.a||'cat'});lsS('hs_total_'+x.id,String(Math.max(0,+x.t||0)));lsS('hs_inv_'+x.id,JSON.stringify(x.i||{}));lsS('hs_q_'+x.id,JSON.stringify(x.q||[]))});if(!USERS.find(u=>u.id===CUR))CUR=USERS[0].id;saveUsers();loadCur();updScore();return o.u.length}
 function renderProf(){
  $('#prof').innerHTML=`<div class="box"><h2>👤 選擇玩家</h2>${USERS.map(u=>{const c=u.id===CUR?TOTAL:(+lsG('hs_total_'+u.id)||0);return `<div class="srow"><div class="sem">${AVS[u.a]||'🐱'}</div><div class="si">${u.id===renId?`<input id="renIn" maxlength="8" value="${u.name.replace(/"/g,'')}" style="font-size:17px;padding:6px 8px;margin:0">`:`<b>${u.name.replace(/</g,'&lt;')}</b>`}${u.id===CUR?' <span style="color:#e91e63;font-size:13px">（目前）</span>':''}<small>💰 ${c}</small></div>${u.id===renId?`<button class="sbtn" data-rensave="${u.id}">存</button>`:`<button class="sbtn alt" style="padding:9px 11px" data-ren="${u.id}">✏️</button>`}${u.id===CUR?'':`<button class="sbtn alt" data-sel="${u.id}">選他</button>`}${USERS.length>1?`<button class="sbtn" style="background:#e57373;box-shadow:0 3px 0 #b84a4a;padding:9px 11px" data-del="${u.id}">🗑</button>`:''}</div>`}).join('')}
  <h3 style="margin:14px 0 2px;font-size:16px;color:#6d5f7d">新增玩家</h3><input id="newName" maxlength="8" placeholder="輸入名字">
  <div class="avs">${Object.keys(AVS).map(k=>`<button class="av ${k===newAv?'on':''}" data-av="${k}">${AVS[k]}</button>`).join('')}</div>
- <div style="text-align:center"><button class="btn" id="addUser">＋ 新增</button> <button class="btn alt" id="profx">關閉</button></div></div>`;
+ <div style="text-align:center"><button class="btn" id="addUser">＋ 新增</button> <button class="btn alt" id="profx">關閉</button></div>
+ <h3 style="margin:16px 0 2px;font-size:16px;color:#6d5f7d">💾 備份 / 還原（換裝置或怕金幣不見時用）</h3>
+ <div style="text-align:center"><button class="btn alt" id="bkMake" style="font-size:16px;padding:8px 14px">產生備份碼</button></div>
+ ${bkCode?`<textarea id="bkOut" readonly rows="3" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:6px;border:3px solid #d8cff0;border-radius:12px;padding:8px">${bkCode}</textarea><div style="text-align:center"><button class="btn" id="bkCopy" style="font-size:16px;padding:8px 14px">📋 複製備份碼</button></div>`:''}
+ <textarea id="bkIn" rows="2" placeholder="要還原時，把備份碼貼在這裡" style="width:100%;box-sizing:border-box;font-size:13px;margin-top:8px;border:3px solid #d8cff0;border-radius:12px;padding:8px"></textarea>
+ <div style="text-align:center"><button class="btn alt" id="bkLoad" style="font-size:16px;padding:8px 14px">還原</button></div>
+ ${bkMsg?`<div style="text-align:center;margin-top:6px;font-weight:700;color:#7a5a00">${bkMsg}</div>`:''}</div>`;
 }
 function applyUser(){const u=curUser();if(u&&ANIMALS[u.a])S.animal=u.a;buildMenu()}
 function openProf(){renderProf();$('#prof').hidden=false}
@@ -628,7 +639,10 @@ $('#prof').addEventListener('click',e=>{
  if(ren){renId=ren.dataset.ren;renderProf();const i=$('#renIn');if(i)i.focus();return}
  if(rs){const n=$('#renIn').value.trim();if(n){curU=USERS.find(u=>u.id===rs.dataset.rensave);if(curU)curU.name=n;saveUsers()}renId='';renderProf();buildMenu();return}
  const sel=e.target.closest('[data-sel]'),del=e.target.closest('[data-del]'),av=e.target.closest('[data-av]');
- if(e.target.closest('#profx')||e.target===$('#prof')){$('#prof').hidden=true;applyUser();return}
+ if(e.target.closest('#bkMake')){bkCode=makeBackup();bkMsg='';renderProf();return}
+ if(e.target.closest('#bkCopy')){const t=$('#bkOut');t.select();try{navigator.clipboard.writeText(bkCode).then(()=>{bkMsg='已複製！請貼到 LINE 或備忘錄存起來';renderProf()},()=>{document.execCommand('copy');bkMsg='已複製！請貼到 LINE 或備忘錄存起來';renderProf()})}catch(_){try{document.execCommand('copy')}catch(__){}bkMsg='已複製！請貼到 LINE 或備忘錄存起來';renderProf()}return}
+ if(e.target.closest('#bkLoad')){const v=$('#bkIn').value;if(!v.trim()){bkMsg='請先把備份碼貼上來';renderProf();return}try{const n=loadBackup(v);bkMsg='還原成功！共 '+n+' 位玩家';bkCode='';applyUser();snd(SND.found)}catch(_){bkMsg='備份碼看不懂，請確認有完整複製（要從 HS1: 開頭到最後）'}renderProf();return}
+ if(e.target.closest('#profx')||e.target===$('#prof')){bkMsg='';$('#prof').hidden=true;applyUser();return}
  if(sel){CUR=sel.dataset.sel;saveUsers();loadCur();updScore();snd(SND.click);applyUser();renderProf();return}
  if(av){newAv=av.dataset.av;const v=$('#newName').value;renderProf();$('#newName').value=v;return}
  if(del){const id=del.dataset.del;if(del.dataset.ok!=='1'){del.dataset.ok='1';del.textContent='確定刪除？';return}
@@ -911,7 +925,7 @@ function enterHouse(i){
  const n=G.mode==='seek'?G.all.filter(x=>x.where===h&&x.state!=='found').length:0;
  P.x=ENTRY_X;P.f=1;P.dir=1;
  goPlace(h);
- if(G.mode==='seek')msg(S.diff===0?(n>0?`走進「${p.name}」！好像有 ${n} 位朋友的氣息…`:`走進「${p.name}」，好像沒人在這裡…`):S.diff===1?(n>0?`走進「${p.name}」…好像有動靜！`:`走進「${p.name}」…靜悄悄的。`):`走進「${p.name}」了，仔細找找！`);
+ if(G.mode==='seek')msg((S.diff===0||S.diff===3)?(n>0?`走進「${p.name}」！好像有 ${n} 位朋友的氣息…`:`走進「${p.name}」，好像沒人在這裡…`):S.diff===1?(n>0?`走進「${p.name}」…好像有動靜！`:`走進「${p.name}」…靜悄悄的。`):`走進「${p.name}」了，仔細找找！`);
  else msg(`你躲進「${p.name}」裡面了！快找地方躲，鬼可能會跟進來。`);
 }
 function exitHouse(){
@@ -1072,21 +1086,30 @@ Object.assign(QEXP,{'小明':'題目一開始就說了：「小明的媽媽」�
 const FATE=[{e:'🧧',t:'大紅包 +200',c:200},{e:'💰',t:'小紅包 +80',c:80},{e:'🍀',t:'幸運草 +120',c:120},{e:'🕳️',t:'掉進洞裡 -80',c:-80},{e:'☁️',t:'烏雲罩頂 -40',c:-40},{e:'⏱️',time:'good'},{e:'⌛',time:'bad'},{e:'👂',t:'偷聽券 +1',hint:1,seekOnly:1}];
 function fateLabel(f){if(f.t)return f.t;const sk=G.mode==='seek';return f.time==='good'?(sk?'時間魔法 +15 秒':'時間魔法 少撐 10 秒'):(sk?'時間被偷走 -10 秒':'時間被偷走 多撐 8 秒')}
 function showEv(html){$('#ev').innerHTML=`<div class="box">${html}</div>`;$('#ev').hidden=false;G.pause=true;snd([[660,.08],[880,.1]])}
-function closeEv(){$('#ev').hidden=true;G.pause=false;G.P.pend=null;G.P.dest=null}
+function closeEv(){try{if(TTS.ok)speechSynthesis.cancel()}catch(e){}$('#ev').hidden=true;G.pause=false;G.P.pend=null;G.P.dest=null}
 function fateCard(){
  if(!G||G.ended)return;
  const pool=shuffle(FATE.filter(f=>!(f.seekOnly&&G.mode!=='seek')&&!(G.lucky&&(f.c<0||f.time==='bad')))).slice(0,3);G.fate=pool;
  showEv(`<div class="rt">🎴 命運翻牌</div><p>選一張牌，看看你的運氣！</p><div class="cards">${pool.map((f,k)=>`<button class="fc" data-k="${k}">🎴</button>`).join('')}</div>`);
 }
+const TTS={ok:typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined',v:null,un:0};
+function pickVoice(){try{const vs=speechSynthesis.getVoices();TTS.v=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/zh[-_]Hant/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}}
+if(TTS.ok){pickVoice();try{speechSynthesis.onvoiceschanged=pickVoice}catch(e){}}
+function ttsSay(t){if(!TTS.ok||!t)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/\+/g,' 加 ').replace(/-/g,' '));u.lang='zh-TW';if(TTS.v)u.voice=TTS.v;u.rate=.85;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+const LOWHARD=['堂兄弟','他們不是跟對方下','一滴水加一滴水','人','錯','紀錄','午餐和晚餐','後腦杓','火柴','小明','薪水','明星'];
 function quiz(){
  if(!G||G.ended)return;
- let c=QZ.map((q,i)=>i).filter(i=>!QSEEN.includes(QZ[i][0]));if(!c.length){QSEEN=[];c=QZ.map((q,i)=>i)}
+ const pool=QZ.map((q,i)=>i).filter(i=>!LOWQ()||!LOWHARD.includes(QZ[i][1]));let c=pool.filter(i=>!QSEEN.includes(QZ[i][0]));if(!c.length){QSEEN=QSEEN.filter(t=>!pool.some(i=>QZ[i][0]===t));c=pool}
  G.quizSeen=true;const qi=rand(c);QSEEN.push(QZ[qi][0]);lsS('hs_q_'+CUR,JSON.stringify(QSEEN));const q=QZ[qi];
  const opts=shuffle([q[1],...q[2]]);
- showEv(`<div class="rt">🧠 腦筋急轉彎</div><div class="q">${q[0]}</div>${opts.map(o=>`<button class="opt" data-a="${o}" data-ok="${o===q[1]?1:0}">${o}</button>`).join('')}<p style="font-size:15px;color:#777">答對 +100 金幣，答錯 -50 金幣</p>`);
+ showEv(`<div class="rt">🧠 腦筋急轉彎</div><div class="q">${q[0]}</div>${opts.map((o,i)=>`<button class="opt" data-a="${o}" data-ok="${o===q[1]?1:0}">${'①②③'[i]||''} ${o}</button>`).join('')}${TTS.ok?'<div><button class="btn alt" id="evsay" style="font-size:17px;padding:8px 16px;margin-top:4px">🔊 念給我聽</button></div>':''}<p style="font-size:15px;color:#777">答對 +100 金幣，答錯 -50 金幣</p>`);
+ G.qsay=q[0]+'。選項。'+opts.map((o,i)=>'第'+'一二三'[i]+'個，'+o).join('。');
+ if(LOWQ())setTimeout(()=>ttsSay(G.qsay),450);
 }
 $('#ev').addEventListener('click',e=>{
  const fc=e.target.closest('.fc'),op=e.target.closest('.opt'),ok=e.target.closest('#evok');
+ if(e.target.closest('#evsay')){ttsSay(G.qsay);return}
+ if(e.target.closest('#evsay2')){ttsSay(G.qans);return}
  if(ok){closeEv();return}
  if(fc&&!fc.classList.contains('open')&&G.fate){
   const k=+fc.dataset.k,f=G.fate[k];
@@ -1104,7 +1127,8 @@ $('#ev').addEventListener('click',e=>{
   if(!good)op.classList.add('no');
   addScore(good?100:-50,1);snd(good?SND.found:SND.lose);
   const ans=document.querySelector('#ev .opt.ok').dataset.a;
-  $('#ev .box').insertAdjacentHTML('beforeend',`<p>${good?'🎉 答對了！+100 金幣':'😅 答錯了… -50 金幣'}</p><p style="background:#fff8d6;border-radius:14px;padding:8px 10px;font-size:17px">💡 正確答案：<b>${ans}</b><br><small style="color:#777;font-size:14px">${QEXP[ans]||''}</small></p><button class="btn" id="evok">好！</button>`);
+  $('#ev .box').insertAdjacentHTML('beforeend',`<p>${good?'🎉 答對了！+100 金幣':'😅 答錯了… -50 金幣'}</p><p style="background:#fff8d6;border-radius:14px;padding:8px 10px;font-size:17px">💡 正確答案：<b>${ans}</b><br><small style="color:#777;font-size:14px">${QEXP[ans]||''}</small></p>${TTS.ok?'<div><button class="btn alt" id="evsay2" style="font-size:17px;padding:8px 16px;margin-bottom:6px">🔊 聽答案</button></div>':''}<button class="btn" id="evok">好！</button>`);
+  G.qans=(good?'答對了！':'答錯了。')+'正確答案是，'+ans+'。'+(QEXP[ans]||'');if(LOWQ())setTimeout(()=>ttsSay(G.qans),300);
  }
 });
 function hint(){
@@ -1524,7 +1548,7 @@ stageEl.addEventListener('pointermove',ev=>{
  groundGo(svgPt(ev));
 });
 ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>{drag=false}));
-addEventListener('pointerdown',()=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{capture:true});
+addEventListener('pointerdown',()=>{if(TTS.ok&&!TTS.un){TTS.un=1;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}},{capture:true});
 applyUser();
 
 </script>
